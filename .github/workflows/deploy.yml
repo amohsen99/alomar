@@ -94,15 +94,16 @@ jobs:
             echo "[1/4] Pulling latest changes from Git..."
             git fetch origin main
             git reset --hard origin/main
+            git clean -fd addons/
 
             # 3. التأكد من صلاحيات السكربتات
             echo "[2/4] Setting execution permissions..."
             chmod +x scripts/*.sh
 
-            # 4. تحديث الحاويات وإعادة تشغيلها
-            echo "[3/4] Pulling images & applying container changes..."
-            docker compose pull || true
-            docker compose up -d --remove-orphans
+            # 4. تحديث الحاويات وإعادة بنائها وتشغيلها
+            echo "[3/4] Building & applying container changes..."
+            docker compose up -d db
+            docker compose up -d --build --force-recreate --remove-orphans web
 
             # 5. التحقق من سلامة تشغيل الحاويات
             echo "[4/4] Verifying container health..."
