@@ -12,7 +12,7 @@
         <xpath expr="div[hasclass('justify-content-center')]" position="attributes">
             <attribute name="class" add="o-FileViewerContainer" separator=" " />
             <attribute name="t-att-class">rootClass</attribute>
-            <attribute name="t-ref">root</attribute>
+            <attribute name="t-ref">this.root</attribute>
         </xpath>
         <xpath expr="//iframe[@t-ref='this.iframeViewerPdfRef']" position="attributes">
             <attribute name="class" add="o-FileViewer-viewPdf" separator=" " />

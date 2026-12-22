@@ -3,7 +3,7 @@
 import { patch } from "@web/core/utils/patch";
 import { NavBar } from "@web/webclient/navbar/navbar";
 import { AppsMenu } from "@web_responsive/components/apps_menu/apps_menu.esm";
-import { onWillStart, useEffect, useRef, useState } from "@odoo/owl";
+import { onWillStart, signal, useEffect } from "@odoo/owl";
 import { useBus, useService } from "@web/core/utils/hooks";
 import { useSortable } from "@web/core/utils/sortable_owl";
 import { registry } from "@web/core/registry";
@@ -87,7 +87,7 @@ patch(NavBar.prototype, {
 patch(AppsMenu.prototype, {
     setup() {
         super.setup();
-        this.appsMenuList = useRef('appsMenuList');
+        this.appsMenuList = signal.ref();
         this.command = useService("command");
 
         useBus(this.env.bus, "APP_MENU:OPEN_APP_MENU", () => {
@@ -147,7 +147,11 @@ patch(AppsMenu.prototype, {
     },
 
     async _onAppDrop({ element, previous, next }) {
-        const appIds = [...this.appsMenuList.el.querySelectorAll(".o-app-menu-item:not(.o-app-menu-item-placeholder)")]
+        const listEl = this.appsMenuList();
+        if (!listEl) {
+            return;
+        }
+        const appIds = [...listEl.querySelectorAll(".o-app-menu-item:not(.o-app-menu-item-placeholder)")]
             .map((el) => Number(el.dataset.appId))
             .filter((appId) => appId);
 

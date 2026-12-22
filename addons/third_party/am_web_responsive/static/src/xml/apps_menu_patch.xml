@@ -181,7 +181,7 @@
                 <a href="/odoo" 
                    class="o_menu_toggle border-0 d-flex align-items-center justify-content-center text-white ps-2 pe-1 py-1 text-decoration-none" 
                    accesskey="h" 
-                   t-ref="menuApps" 
+                   t-ref="this.menuApps" 
                    t-on-click.prevent="_openAppMenuSidebar"
                    title="Main Menu"
                    aria-label="Main Menu">
@@ -269,7 +269,7 @@
             </t>
         </xpath>
         <xpath expr="//div[hasclass('o-app-menu-list')]" position="attributes">
-            <attribute name="t-ref">appsMenuList</attribute>
+            <attribute name="t-ref">this.appsMenuList</attribute>
         </xpath>
     </t>
 

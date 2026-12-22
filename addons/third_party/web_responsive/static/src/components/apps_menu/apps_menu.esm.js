@@ -6,7 +6,7 @@
  * Copyright 2023 Taras Shabaranskyi
  * License LGPL-3.0 or later (http://www.gnu.org/licenses/lgpl). */
 
-import {Component, useProps, useState} from "@odoo/owl";
+import {Component, proxy, useProps} from "@odoo/owl";
 import {useBus, useService} from "@web/core/utils/hooks";
 import {AppMenuItem} from "@web_responsive/components/apps_menu_item/apps_menu_item.esm";
 import {AppsMenuSearchBar} from "@web_responsive/components/menu_searchbar/searchbar.esm";
@@ -62,7 +62,7 @@ export class AppsMenu extends Component {
 
         const hasHashAction = Boolean(this.router.current.action || this.router.current.menu_id);
         const shouldOpenHome = !hasHashAction && (user.context.is_redirect_to_home !== false);
-        this.state = useState({open: shouldOpenHome});
+        this.state = proxy({open: shouldOpenHome});
         if (shouldOpenHome) {
             document.body.classList.add("o_apps_menu_opened");
         }

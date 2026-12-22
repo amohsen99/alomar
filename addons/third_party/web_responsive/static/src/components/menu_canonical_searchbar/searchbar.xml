@@ -12,7 +12,7 @@
                 <i class="fa fa-search search-icon fs-4 my-auto d-none d-sm-flex" />
                 <input
                     type="search"
-                    t-ref="SearchBarInput"
+                    t-ref="this.searchBarInput"
                     t-on-input="_searchMenus"
                     t-on-keydown="_onKeyDown"
                     autocomplete="off"
@@ -23,7 +23,7 @@
             <ul
                 t-if="hasItemsToDisplay"
                 class="list-unstyled search-list"
-                t-ref="searchItems"
+                t-ref="this.searchItemsRef"
             >
                 <t t-foreach="state.rootItems" t-as="menu" t-key="menu.id">
                     <li t-attf-class="search-item {{highlighted(menu_index)}}">
