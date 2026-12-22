@@ -4,7 +4,7 @@ services:
   # Dedicated to Alomar instance, fully isolated from other DB containers
   # ---------------------------------------------------------------------------
   db:
-    image: postgres:${POSTGRES_IMAGE_TAG:-15-alpine}
+    image: postgres:${POSTGRES_IMAGE_TAG:-16-alpine}
     container_name: ${COMPOSE_PROJECT_NAME:-alomar}-db
     restart: unless-stopped
     environment:
@@ -76,6 +76,6 @@ networks:
 
 volumes:
   db_data:
-    name: ${COMPOSE_PROJECT_NAME:-alomar}_db_data
+    name: ${COMPOSE_PROJECT_NAME:-alomar}_db_data_pg16
   filestore_data:
     name: ${COMPOSE_PROJECT_NAME:-alomar}_filestore_data
