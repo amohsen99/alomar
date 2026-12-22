@@ -36,8 +36,13 @@ jobs:
       - name: Validate Python Syntax in Addons
         run: |
           echo "Compiling Python files to check for syntax errors..."
-          python -m py_compile $(find addons -name "*.py")
-          echo "All Python files compiled successfully!"
+          py_files=$(find addons -name "*.py")
+          if [ -n "$py_files" ]; then
+            python -m py_compile $py_files
+            echo "All Python files compiled successfully!"
+          else
+            echo "No Python files found in addons/."
+          fi
 
       - name: Validate XML Views Syntax
         run: |

@@ -3,7 +3,7 @@
 # Uncomment or add libraries as required by your modules.
 # ==============================================================================
 
-# Required by base_accounting_kit and dynamic_accounts_report
+# Required by base_accounting_kit
 qifparse
 ofxparse
 openpyxl

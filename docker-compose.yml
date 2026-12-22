@@ -34,8 +34,8 @@ services:
       context: .
       dockerfile: Dockerfile
       args:
-        ODOO_VERSION: ${ODOO_IMAGE_TAG:-19.0}
-    image: ${COMPOSE_PROJECT_NAME:-alomar}-web:19.0-custom
+        ODOO_VERSION: ${ODOO_IMAGE_TAG:-20.0}
+    image: ${COMPOSE_PROJECT_NAME:-alomar}-web:${ODOO_IMAGE_TAG:-20.0}-custom
     container_name: ${COMPOSE_PROJECT_NAME:-alomar}-web
     restart: unless-stopped
     depends_on:

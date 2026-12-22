@@ -59,7 +59,7 @@
 
     <!-- Apps Menu Sidebar -->
     <t t-inherit="web.NavBar.AppsMenu.Sidebar" t-inherit-mode="extension">
-        <xpath expr="//i[hasclass('fa fa-bars')]" position="replace">
+        <xpath expr="//i[@data-icon='menu']" position="replace">
             <!-- Remove the burger menu icon -->
         </xpath>
 
