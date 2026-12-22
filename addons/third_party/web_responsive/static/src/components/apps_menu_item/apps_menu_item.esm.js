@@ -4,10 +4,11 @@
  * Copyright 2023 Taras Shabaranskyi
  * License LGPL-3.0 or later (http://www.gnu.org/licenses/lgpl). */
 
-import {Component, onWillUpdateProps} from "@odoo/owl";
+import {Component, onWillUpdateProps, useProps} from "@odoo/owl";
 import {getWebIconData} from "@web_responsive/components/apps_menu_tools.esm";
 
 export class AppMenuItem extends Component {
+    props = useProps();
     setup() {
         super.setup();
         this.webIconData = getWebIconData(this.props.app);
@@ -40,13 +41,4 @@ export class AppMenuItem extends Component {
 
 Object.assign(AppMenuItem, {
     template: "web_responsive.AppMenuItem",
-    props: {
-        app: Object,
-        href: String,
-        currentApp: {
-            type: Object,
-            optional: true,
-        },
-        onClick: Function,
-    },
 });

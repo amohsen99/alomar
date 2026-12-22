@@ -13,7 +13,7 @@
                             t-att-aria-expanded="state.isMobileSubmenuOpen and !state.activeMobileSection ? 'true' : 'false'">
                         <img t-if="currentApp.webIconData" class="o_app_icon flex-shrink-0" style="width: 18px; height: 18px; object-fit: contain;" t-attf-src="{{currentApp.webIconData}}"/>
                         <span class="o_mobile_app_title_text text-truncate fw-bold">
-                            <t t-esc="currentApp.name"/>
+                            <t t-out="currentApp.name"/>
                         </span>
                         <i class="oi oi-chevron-down fs-8 o_mobile_app_chevron" t-att-class="{'o_chevron_rotated': state.isMobileSubmenuOpen and !state.activeMobileSection}"/>
                     </button>
@@ -28,7 +28,7 @@
                                 <a class="btn btn-sm o_mobile_sec_pill flex-shrink-0 text-nowrap"
                                    t-att-href="getMenuItemHref(section)"
                                    t-on-click.prevent="() => this.onMobileSubmenuItemClick(section)">
-                                    <t t-esc="section.name"/>
+                                    <t t-out="section.name"/>
                                 </a>
                             </t>
                             <t t-else="">
@@ -36,7 +36,7 @@
                                         class="btn btn-sm o_mobile_sec_pill o_mobile_sec_pill_group flex-shrink-0 text-nowrap d-inline-flex align-items-center gap-1"
                                         t-att-class="{'o_sec_pill_active': state.isMobileSubmenuOpen and state.activeMobileSection === section}"
                                         t-on-click="() => this.toggleMobileSubmenu(section)">
-                                    <span><t t-esc="section.name"/></span>
+                                    <span><t t-out="section.name"/></span>
                                     <i class="oi oi-chevron-down fs-9" t-att-class="{'o_chevron_rotated': state.isMobileSubmenuOpen and state.activeMobileSection === section}"/>
                                 </button>
                             </t>
@@ -61,16 +61,16 @@
                                                 class="btn btn-link p-0 text-muted fs-7 text-decoration-none text-truncate"
                                                 t-on-click="openMobileAllSections"
                                                 title="View all menus">
-                                            <t t-esc="currentApp.name"/>
+                                            <t t-out="currentApp.name"/>
                                         </button>
                                         <i class="oi oi-chevron-right fs-9 text-muted"/>
                                         <span class="fs-6 fw-bold text-dark text-truncate">
-                                            <t t-esc="state.activeMobileSection.name"/>
+                                            <t t-out="state.activeMobileSection.name"/>
                                         </span>
                                     </t>
                                     <t t-else="">
                                         <span class="fs-6 fw-bold text-dark text-truncate">
-                                            <t t-esc="currentApp.name"/>
+                                            <t t-out="currentApp.name"/>
                                         </span>
                                     </t>
                                 </div>
@@ -94,14 +94,14 @@
                                         <t t-if="subSection.childrenTree and subSection.childrenTree.length">
                                             <div class="o_mobile_submenu_group mb-2">
                                                 <div class="o_mobile_submenu_group_title px-3 py-1 text-uppercase fw-bold text-muted" style="font-size: 0.72rem; letter-spacing: 0.05em;">
-                                                    <t t-esc="subSection.name"/>
+                                                    <t t-out="subSection.name"/>
                                                 </div>
                                                 <div class="o_mobile_submenu_group_items d-flex flex-column gap-1">
                                                     <t t-foreach="subSection.childrenTree" t-as="leaf" t-key="leaf.id">
                                                         <a class="btn o_mobile_submenu_item d-flex align-items-center justify-content-between px-4 py-2 text-start rounded-3"
                                                            t-att-href="getMenuItemHref(leaf)"
                                                            t-on-click.prevent="() => this.onMobileSubmenuItemClick(leaf)">
-                                                            <span class="text-dark"><t t-esc="leaf.name"/></span>
+                                                            <span class="text-dark"><t t-out="leaf.name"/></span>
                                                             <i class="oi oi-chevron-right fs-8 text-muted"/>
                                                         </a>
                                                     </t>
@@ -113,7 +113,7 @@
                                             <a class="btn o_mobile_submenu_item o_mobile_submenu_direct_item d-flex align-items-center justify-content-between px-3 py-2 text-start rounded-3 mb-1"
                                                t-att-href="getMenuItemHref(subSection)"
                                                t-on-click.prevent="() => this.onMobileSubmenuItemClick(subSection)">
-                                                <span class="fw-semibold text-dark"><t t-esc="subSection.name"/></span>
+                                                <span class="fw-semibold text-dark"><t t-out="subSection.name"/></span>
                                                 <i class="oi oi-chevron-right fs-8 text-muted"/>
                                             </a>
                                         </t>
@@ -127,17 +127,17 @@
                                     <t t-if="section.childrenTree and section.childrenTree.length">
                                         <div class="o_mobile_submenu_group mb-2">
                                             <div class="o_mobile_submenu_group_title px-3 py-1 text-uppercase fw-bold text-muted" style="font-size: 0.72rem; letter-spacing: 0.05em;">
-                                                <t t-esc="section.name"/>
+                                                <t t-out="section.name"/>
                                             </div>
                                             <div class="o_mobile_submenu_group_items d-flex flex-column gap-1">
                                                 <t t-foreach="section.childrenTree" t-as="subSection" t-key="subSection.id">
                                                     <t t-if="subSection.childrenTree and subSection.childrenTree.length">
-                                                        <div class="px-3 pt-2 pb-1 fw-bold text-secondary" style="font-size: 0.85rem;"><t t-esc="subSection.name"/></div>
+                                                        <div class="px-3 pt-2 pb-1 fw-bold text-secondary" style="font-size: 0.85rem;"><t t-out="subSection.name"/></div>
                                                         <t t-foreach="subSection.childrenTree" t-as="leaf" t-key="leaf.id">
                                                             <a class="btn o_mobile_submenu_item d-flex align-items-center justify-content-between px-4 py-2 text-start rounded-3"
                                                                t-att-href="getMenuItemHref(leaf)"
                                                                t-on-click.prevent="() => this.onMobileSubmenuItemClick(leaf)">
-                                                                <span class="text-dark"><t t-esc="leaf.name"/></span>
+                                                                <span class="text-dark"><t t-out="leaf.name"/></span>
                                                                 <i class="oi oi-chevron-right fs-8 text-muted"/>
                                                             </a>
                                                         </t>
@@ -146,7 +146,7 @@
                                                         <a class="btn o_mobile_submenu_item d-flex align-items-center justify-content-between px-3 py-2 text-start rounded-3"
                                                            t-att-href="getMenuItemHref(subSection)"
                                                            t-on-click.prevent="() => this.onMobileSubmenuItemClick(subSection)">
-                                                            <span class="text-dark"><t t-esc="subSection.name"/></span>
+                                                            <span class="text-dark"><t t-out="subSection.name"/></span>
                                                             <i class="oi oi-chevron-right fs-8 text-muted"/>
                                                         </a>
                                                     </t>
@@ -158,7 +158,7 @@
                                         <a class="btn o_mobile_submenu_item o_mobile_submenu_direct_item d-flex align-items-center justify-content-between px-3 py-2 text-start rounded-3 mb-1"
                                            t-att-href="getMenuItemHref(section)"
                                            t-on-click.prevent="() => this.onMobileSubmenuItemClick(section)">
-                                            <span class="fw-semibold text-dark"><t t-esc="section.name"/></span>
+                                            <span class="fw-semibold text-dark"><t t-out="section.name"/></span>
                                             <i class="oi oi-chevron-right fs-8 text-muted"/>
                                         </a>
                                     </t>
@@ -262,7 +262,7 @@
                     >
                         <i class="oi oi-chevron-left fs-5 text-white" />
                         <span t-if="currentApp" class="o_menu_brand fw-bold fs-6 text-white text-truncate">
-                            <t t-esc="currentApp.name"/>
+                            <t t-out="currentApp.name"/>
                         </span>
                     </button>
                 </t>

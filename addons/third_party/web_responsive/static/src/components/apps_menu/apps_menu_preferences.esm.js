@@ -9,7 +9,6 @@ import {cookie} from "@web/core/browser/cookie";
 import {browser} from "@web/core/browser/browser";
 
 export class DarkModeToggle extends Component {
-    static props = {};
     setup() {
         const isDark = cookie.get("color_scheme") === "dark";
         this.state = useState({isDark});
@@ -38,7 +37,6 @@ DarkModeToggle.template = xml`
 `;
 
 export class AppsMenuPreferences extends Component {
-    static props = {};
     setup() {
         this.action = useService("action");
         this.user = user;

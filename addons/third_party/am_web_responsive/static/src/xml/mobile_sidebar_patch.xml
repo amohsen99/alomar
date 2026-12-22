@@ -9,7 +9,7 @@
                     <div t-if="subMenu_index != 0" class="o_sidebar_divider"/>
                     <div class="o_sidebar_section_title"
                          t-att-data-menu-xmlid="section.xmlid || section.id">
-                        <t t-esc="section.name"/>
+                        <t t-out="section.name"/>
                     </div>
                 </t>
                 <!-- Nested Category Header -->
@@ -20,7 +20,7 @@
                              'o_sidebar_level_2': (level || 1) >= 2
                          }"
                          t-att-data-menu-xmlid="section.xmlid || section.id">
-                        <t t-esc="section.name"/>
+                        <t t-out="section.name"/>
                     </div>
                 </t>
 
@@ -49,7 +49,7 @@
                     'o_sidebar_level_1': (level || 0) == 1,
                     'o_sidebar_level_2': (level || 0) >= 2
                 }">
-                <t t-esc="section.name"/>
+                <t t-out="section.name"/>
             </li>
         </xpath>
     </t>
@@ -92,7 +92,7 @@
                     <nav class="o_burger_menu_content flex-grow-1 flex-shrink-1 overflow-auto o_burger_menu_app">
                         <div t-if="!state.isAllAppsMenuOpened and currentApp" class="d-flex align-items-center m-3 mb-0">
                             <img style="height: 2em;" t-if="currentApp.webIconData" class="o_app_icon me-2" t-attf-src="{{currentApp.webIconData}}"/>
-                            <span class="fs-4 fw-bolder"><t t-esc="currentApp.name"/></span>
+                            <span class="fs-4 fw-bolder"><t t-out="currentApp.name"/></span>
                         </div>
                         <ul class="list-unstyled py-2 ps-0 mb-0">
                             <t t-if="!state.isAllAppsMenuOpened">
@@ -114,7 +114,7 @@
                                                      t-attf-src="{{app.webIconData}}"/>
                                             </div>
                                             <span class="o_sidebar_app_name">
-                                                <t t-esc="app.name"/>
+                                                <t t-out="app.name"/>
                                             </span>
                                         </a>
                                     </t>

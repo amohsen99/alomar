@@ -6,7 +6,7 @@
  * Copyright 2023 Taras Shabaranskyi
  * License LGPL-3.0 or later (http://www.gnu.org/licenses/lgpl). */
 
-import {Component, useState} from "@odoo/owl";
+import {Component, useProps, useState} from "@odoo/owl";
 import {useBus, useService} from "@web/core/utils/hooks";
 import {AppMenuItem} from "@web_responsive/components/apps_menu_item/apps_menu_item.esm";
 import {AppsMenuSearchBar} from "@web_responsive/components/menu_searchbar/searchbar.esm";
@@ -47,6 +47,7 @@ patch(WebClient.prototype, {
 });
 
 export class AppsMenu extends Component {
+    props = useProps();
     setup() {
         super.setup();
         const configuredTheme = session.apps_menu?.theme || "enterprise";
@@ -168,12 +169,6 @@ patch(NavBar.prototype, {
 
 Object.assign(AppsMenu, {
     template: "web_responsive.AppsMenu",
-    props: {
-        slots: {
-            type: Object,
-            optional: true,
-        },
-    },
 });
 
 Object.assign(NavBar.components, {AppsMenu, AppMenuItem, AppsMenuSearchBar});
