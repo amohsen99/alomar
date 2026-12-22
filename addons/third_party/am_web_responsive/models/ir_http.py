@@ -6,14 +6,11 @@ class IrHttp(models.AbstractModel):
 
     def session_info(self):
         result = super().session_info()
-        param = (
-            self.env['ir.config_parameter'].sudo().get_param('am_web_responsive.am_enable_theme')
-            or self.env['ir.config_parameter'].sudo().get_param('mkt_web_responsive.mkt_enable_theme')
+        icp = self.env['ir.config_parameter'].sudo()
+        enabled = bool(
+            icp.get_bool('am_web_responsive.am_enable_theme')
+            or icp.get_bool('mkt_web_responsive.mkt_enable_theme')
         )
-        if param is not None and str(param).strip().lower() in ['true', '1', 't', 'yes']:
-            result['am_enable_theme'] = True
-            result['mkt_enable_theme'] = True
-        else:
-            result['am_enable_theme'] = False
-            result['mkt_enable_theme'] = False
+        result['am_enable_theme'] = enabled
+        result['mkt_enable_theme'] = enabled
         return result
