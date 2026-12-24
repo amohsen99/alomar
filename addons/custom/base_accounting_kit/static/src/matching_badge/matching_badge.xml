@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="base_accounting_kit.MatchingBadgeField">
+        <span t-if="this.value"
+              t-att-class="this.badgeClasses"
+              t-on-click="(ev) => this.onClickBadge(ev)"
+              title="Click to view matched journal items"
+              t-out="this.value"/>
+    </t>
+</templates>

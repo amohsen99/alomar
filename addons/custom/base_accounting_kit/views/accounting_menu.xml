@@ -3,6 +3,7 @@
     <!--    Change invoicing menu to Accounting     -->
     <record model="ir.ui.menu" id="account.menu_finance">
         <field name="name">Accounting</field>
+        <field name="web_icon">base_accounting_kit,static/description/icon.png</field>
     </record>
     <!-- Reporting folders, each with its own sequence: Statement Reports
          (core, 1), Audit Reports (2), Daily Reports (3), Partner Reports

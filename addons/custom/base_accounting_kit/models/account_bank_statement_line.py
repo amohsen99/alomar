@@ -61,6 +61,33 @@ class AccountBankStatementLine(models.Model):
         string="Reconciled Information",
         compute='_compute_reconciled_info_badge',
     )
+    reconciled_account_display = fields.Char(
+        string="Reconciled Account",
+        compute='_compute_reconciled_info_badge',
+    )
+    reconciled_counterpart_amount = fields.Monetary(
+        string="Reconciled Counterpart Amount",
+        currency_field='currency_id',
+        compute='_compute_reconciled_info_badge',
+    )
+    has_reconciled_items = fields.Boolean(
+        string="Has Matched Items",
+        compute='_compute_reconciled_info_badge',
+    )
+    partner_counterpart_label = fields.Char(
+        string="Partner Counterpart",
+        compute='_compute_partner_counterpart_label',
+    )
+
+    @api.depends('partner_id', 'amount', 'is_reconciled')
+    def _compute_partner_counterpart_label(self):
+        for line in self:
+            if line.is_reconciled or not line.partner_id:
+                line.partner_counterpart_label = False
+            elif line.amount >= 0:
+                line.partner_counterpart_label = _("Receivable")
+            else:
+                line.partner_counterpart_label = _("Payable")
 
     @api.depends('payment_ref', 'narration', 'amount', 'partner_id', 'journal_id', 'is_reconciled')
     def _compute_matched_reconcile_model(self):
@@ -76,17 +103,13 @@ class AccountBankStatementLine(models.Model):
             line.matched_reconcile_model_id = matched
             line.matched_reconcile_model_name = matched.name
 
-    @api.depends('is_reconciled', 'move_id.line_ids.matched_debit_ids', 'move_id.line_ids.matched_credit_ids', 'move_id.line_ids.account_id')
+    @api.depends('is_reconciled', 'move_id.line_ids.matched_debit_ids', 'move_id.line_ids.matched_credit_ids', 'move_id.line_ids.account_id', 'move_id.line_ids.balance', 'move_id.line_ids.amount_currency')
     def _compute_reconciled_info_badge(self):
         for line in self:
-            if not line.is_reconciled:
-                line.reconciled_info_badge = False
-                continue
-
-            _liquidity, _suspense, other_lines = line._seek_for_lines()
+            _liquidity, suspense_lines, other_lines = line._seek_for_lines()
             if not other_lines:
                 other_lines = line.move_id.line_ids.filtered(
-                    lambda l: l.account_id != line.journal_id.default_account_id
+                    lambda l: l.account_id != line.journal_id.default_account_id and l not in suspense_lines
                 )
 
             counterpart_amls = (
@@ -97,6 +120,26 @@ class AccountBankStatementLine(models.Model):
             matched_moves = (counterpart_amls.move_id - line.move_id).filtered(
                 lambda m: m.name and m.name != '/'
             )
+            remaining_suspense = sum(abs(l.amount_currency) for l in suspense_lines)
+            currency = line.currency_id or line.company_currency_id
+
+            accounts = other_lines.account_id
+            if not accounts and line.is_reconciled and line.account_id:
+                accounts = line.account_id
+            if not accounts and suspense_lines:
+                accounts = suspense_lines.account_id
+            line.reconciled_account_display = (
+                ', '.join(accounts.mapped('display_name')) if accounts else False
+            )
+            if other_lines:
+                line.reconciled_counterpart_amount = sum(other_lines.mapped('amount_currency'))
+            elif suspense_lines:
+                line.reconciled_counterpart_amount = sum(suspense_lines.mapped('amount_currency'))
+            else:
+                line.reconciled_counterpart_amount = -line.amount
+
+            line.has_reconciled_items = bool(line.is_reconciled or matched_moves or other_lines)
+
             if matched_moves:
                 seen = set()
                 inv_names = []
@@ -104,12 +147,16 @@ class AccountBankStatementLine(models.Model):
                     if m.name not in seen:
                         seen.add(m.name)
                         inv_names.append(m.name)
-                line.reconciled_info_badge = ', '.join(inv_names)
+                label = ', '.join(inv_names)
+                if not line.is_reconciled and remaining_suspense:
+                    label = _("%(moves)s (Remaining: %(rem)s)", moves=label, rem=currency.format(remaining_suspense))
+                line.reconciled_info_badge = label
                 continue
 
-            accounts = other_lines.account_id
-            if not accounts and line.account_id:
-                accounts = line.account_id
+            if not line.is_reconciled:
+                line.reconciled_info_badge = False
+                continue
+
             if accounts:
                 line.reconciled_info_badge = ', '.join(accounts.mapped('name')) or accounts[:1].display_name
             else:
@@ -306,6 +353,122 @@ class AccountBankStatementLine(models.Model):
                 # core then also copies the date of that journal's last line
                 self = self.with_context(default_journal_id=journal.id)
         return super().default_get(fields_list)
+
+    def action_open_set_partner_wizard(self):
+        """Open Enterprise-style Set Partner modal on this bank transaction."""
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _("Set Partner"),
+            'res_model': 'kit.bank.set.partner.wizard',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {
+                'default_statement_line_id': self.id,
+                'default_partner_id': self.partner_id.id,
+            },
+        }
+
+    def action_open_set_account_wizard(self):
+        """Open Enterprise-style Set Account modal on this bank transaction."""
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _("Set Account"),
+            'res_model': 'kit.bank.set.account.wizard',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {
+                'default_statement_line_id': self.id,
+            },
+        }
+
+    def action_open_reconcile_match_wizard(self):
+        """Open Enterprise-style 'Search: Journal Items to Match' modal."""
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _("Search: Journal Items to Match"),
+            'res_model': 'kit.bank.reconcile.match.wizard',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {
+                'default_statement_line_id': self.id,
+            },
+        }
+
+    def action_book_partner_receivable_payable(self):
+        """Quick 1-click Receivable/Payable reconciliation for lines with a partner."""
+        self.ensure_one()
+        if not self.partner_id:
+            return self.action_open_set_partner_wizard()
+        partner = self.partner_id.with_company(self.company_id)
+        account = (
+            partner.property_account_receivable_id
+            if self.amount >= 0
+            else partner.property_account_payable_id
+        )
+        if not account:
+            return self.action_open_set_account_wizard()
+        if self.is_reconciled:
+            self.action_undo_reconciliation()
+        self.account_id = account.id
+        self._apply_manual_operation(account)
+        return {'type': 'ir.actions.client', 'tag': 'soft_reload'}
+
+    def action_undo_reconciliation_reload(self):
+        self.ensure_one()
+        self.action_undo_reconciliation()
+        return {'type': 'ir.actions.client', 'tag': 'soft_reload'}
+
+    def action_open_move(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'res_model': 'account.move',
+            'res_id': self.move_id.id,
+            'views': [(False, 'form')],
+            'target': 'current',
+        }
+
+    def action_open_matched_move(self):
+        """Open the matched invoice/bill if any, otherwise the bank entry."""
+        self.ensure_one()
+        _liq, suspense_lines, other_lines = self._seek_for_lines()
+        if not other_lines:
+            other_lines = self.move_id.line_ids.filtered(
+                lambda l: l.account_id != self.journal_id.default_account_id and l not in suspense_lines
+            )
+        counterpart_amls = (
+            other_lines.matched_debit_ids.debit_move_id |
+            other_lines.matched_credit_ids.credit_move_id
+        ) - other_lines
+        matched_moves = (counterpart_amls.move_id - self.move_id)
+        if len(matched_moves) == 1:
+            return {
+                'type': 'ir.actions.act_window',
+                'res_model': 'account.move',
+                'res_id': matched_moves.id,
+                'views': [(False, 'form')],
+                'target': 'current',
+            }
+        if len(matched_moves) > 1:
+            return {
+                'type': 'ir.actions.act_window',
+                'name': _("Matched Entries"),
+                'res_model': 'account.move',
+                'domain': [('id', 'in', matched_moves.ids)],
+                'views': [(False, 'list'), (False, 'form')],
+                'target': 'current',
+            }
+        return self.action_open_move()
+
+    def action_delete_transaction(self):
+        self.ensure_one()
+        if self.is_reconciled:
+            self.action_undo_reconciliation()
+        self.unlink()
+        return {'type': 'ir.actions.client', 'tag': 'soft_reload'}
 
     def action_open_reconcile_screen(self):
         """Reconcile button of the transaction lists: the reconciliation

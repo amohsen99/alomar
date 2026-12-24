@@ -1,17 +1,45 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <odoo>
-    <record id="res_users_view_form_apps_menu_preferences_inherit_am" model="ir.ui.view">
-        <field name="name">res.users.apps.menu.preferences.form.inherit.am</field>
+    <record id="res_users_view_form_am_theme_preferences" model="ir.ui.view">
+        <field name="name">res.users.am.theme.preferences.form</field>
         <field name="model">res.users</field>
-        <field name="inherit_id" ref="web_responsive.res_users_view_form_apps_menu_preferences" />
         <field name="arch" type="xml">
-            <!-- Hide Search Type field -->
-            <xpath expr="//field[@name='apps_menu_search_type']" position="attributes">
-                <attribute name="invisible">1</attribute>
-            </xpath>
-            <!-- Hide Search Type Help table -->
-            <xpath expr="//form/div[hasclass('mt-3')]" position="attributes">
-                <attribute name="invisible">1</attribute>
+            <form string="Apps Menu Theme &amp; Preferences">
+                <group>
+                    <group>
+                        <field name="apps_menu_theme" string="Theme" widget="radio"/>
+                    </group>
+                    <group>
+                        <field name="is_redirect_home" string="Open Apps by Default"/>
+                    </group>
+                </group>
+            </form>
+        </field>
+    </record>
+
+    <record id="res_users_view_form_am_theme_preferences_action" model="ir.actions.act_window">
+        <field name="name">Apps Menu Preferences</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">res.users</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field
+            name="view_ids"
+            eval="[
+                Command.clear(),
+                Command.create({'view_mode': 'form', 'view_id': ref('am_web_responsive.res_users_view_form_am_theme_preferences')})
+            ]"
+        />
+    </record>
+
+    <record id="view_users_form_am_web_responsive" model="ir.ui.view">
+        <field name="name">res.users.form.am.web.responsive</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='other_preferences']" position="inside">
+                <field name="apps_menu_theme" />
+                <field name="is_redirect_home" invisible="action_id" />
             </xpath>
         </field>
     </record>

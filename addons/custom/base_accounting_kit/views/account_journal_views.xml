@@ -54,4 +54,16 @@
             </xpath>
         </field>
     </record>
+
+    <!-- Enable New/Create button on Journals list view (core Odoo 20 Community sets js_class="list_no_create") -->
+    <record id="view_account_journal_tree_allow_create" model="ir.ui.view">
+        <field name="name">account.journal.list.allow.create.base.accounting.kit</field>
+        <field name="model">account.journal</field>
+        <field name="inherit_id" ref="account.view_account_journal_tree" />
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="attributes">
+                <attribute name="js_class" />
+            </xpath>
+        </field>
+    </record>
 </odoo>

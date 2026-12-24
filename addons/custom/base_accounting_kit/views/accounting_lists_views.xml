@@ -79,7 +79,7 @@
         <field name="model">account.bank.statement.line</field>
         <field name="priority">40</field>
         <field name="arch" type="xml">
-            <list decoration-bf="not is_reconciled" default_order="date desc, id desc">
+            <list editable="top" decoration-bf="not is_reconciled" default_order="date desc, id desc">
                 <header>
                     <button name="action_open_reconcile_screen" type="object" string="Reconcile"
                             display="always" class="btn-secondary"/>

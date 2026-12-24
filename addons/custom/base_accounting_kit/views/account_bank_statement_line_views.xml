@@ -40,16 +40,202 @@
             </search>
         </field>
     </record>
+    <!-- Enterprise-style Bank Matching Kanban View -->
+    <record id="account_bank_statement_line_view_kanban" model="ir.ui.view">
+        <field name="name">account.bank.statement.line.view.kanban.enterprise</field>
+        <field name="model">account.bank.statement.line</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kit_bank_matching_kanban" default_order="date desc, id desc">
+                <field name="date"/>
+                <field name="payment_ref"/>
+                <field name="partner_id"/>
+                <field name="amount"/>
+                <field name="running_balance"/>
+                <field name="currency_id"/>
+                <field name="is_reconciled"/>
+                <field name="statement_id"/>
+                <field name="matched_reconcile_model_id"/>
+                <field name="matched_reconcile_model_name"/>
+                <field name="reconciled_info_badge"/>
+                <field name="reconciled_account_display"/>
+                <field name="reconciled_counterpart_amount"/>
+                <field name="has_reconciled_items"/>
+                <field name="partner_counterpart_label"/>
+                <templates>
+                    <t t-name="menu">
+                        <a type="object" name="action_open_reconcile_match_wizard" class="dropdown-item">
+                            Reconcile
+                        </a>
+                        <a type="object" name="action_open_reconcile_screen" class="dropdown-item">
+                            Full Reconciliation Screen
+                        </a>
+                        <div role="separator" class="dropdown-divider"/>
+                        <a type="object" name="action_open_set_partner_wizard" class="dropdown-item">
+                            Set Partner
+                        </a>
+                        <a type="object" name="action_open_set_account_wizard" class="dropdown-item">
+                            Set Account
+                        </a>
+                        <a t-if="record.has_reconciled_items.raw_value"
+                           type="object" name="action_undo_reconciliation_reload" class="dropdown-item text-warning">
+                            Undo Reconciliation
+                        </a>
+                        <div role="separator" class="dropdown-divider"/>
+                        <a type="object" name="action_open_move" class="dropdown-item">
+                            View Journal Entry
+                        </a>
+                        <a type="object" name="action_delete_transaction" class="dropdown-item text-danger">
+                            Delete Transaction
+                        </a>
+                    </t>
+                    <t t-name="card">
+                        <div class="o_kit_bm_card_wrap d-flex flex-column w-100">
+                            <!-- Main Enterprise Row -->
+                            <div class="o_kit_bm_row d-flex align-items-center justify-content-between gap-3 w-100">
+                                <!-- Left: Date + Partner + Label -->
+                                <div class="o_kit_bm_left d-flex align-items-center gap-3 min-w-0 flex-grow-1">
+                                    <span class="o_kit_bm_date text-muted text-nowrap">
+                                        <field name="date"/>
+                                    </span>
+                                    <div class="o_kit_bm_desc d-flex align-items-center gap-2 min-w-0 text-truncate">
+                                        <span t-if="record.partner_id.value" class="o_kit_bm_partner fw-semibold text-nowrap">
+                                            <field name="partner_id"/>
+                                        </span>
+                                        <span class="o_kit_bm_label text-truncate">
+                                            <field name="payment_ref"/>
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <!-- Center: Enterprise Reconciled Pill + Undo OR Action Buttons -->
+                                <div class="o_kit_bm_actions d-flex align-items-center flex-wrap gap-2 flex-shrink-0">
+                                    <t t-if="record.is_reconciled.raw_value">
+                                        <span class="o_kit_bm_reconciled_pill d-inline-flex align-items-center gap-1">
+                                            <i class="oi" data-icon="check"/>
+                                            <span>Reconciled</span>
+                                        </span>
+                                        <button type="object"
+                                                name="action_undo_reconciliation_reload"
+                                                class="btn btn-sm o_kit_bm_undo_btn"
+                                                title="Undo Reconciliation">
+                                            <i class="oi" data-icon="undo"/>
+                                        </button>
+                                    </t>
+                                    <t t-else="">
+                                        <button t-if="record.matched_reconcile_model_id.raw_value"
+                                                type="object"
+                                                name="action_apply_reconcile_model"
+                                                class="btn btn-sm btn-primary o_kit_bm_pill">
+                                            <field name="matched_reconcile_model_name"/>
+                                        </button>
+                                        <button t-if="record.partner_counterpart_label.value"
+                                                type="object"
+                                                name="action_book_partner_receivable_payable"
+                                                class="btn btn-sm btn-primary o_kit_bm_pill">
+                                            <field name="partner_counterpart_label"/>
+                                        </button>
+                                        <button t-if="!record.partner_id.raw_value"
+                                                type="object"
+                                                name="action_open_set_partner_wizard"
+                                                class="btn btn-sm btn-primary o_kit_bm_pill">
+                                            Set Partner
+                                        </button>
+                                        <button type="object"
+                                                name="action_open_set_account_wizard"
+                                                class="btn btn-sm btn-primary o_kit_bm_pill">
+                                            Set Account
+                                        </button>
+                                        <button type="object"
+                                                name="action_open_reconcile_match_wizard"
+                                                class="btn btn-sm btn-secondary o_kit_bm_pill_secondary"
+                                                title="Search: Journal Items to Match">
+                                            Reconcile
+                                        </button>
+                                        <button t-if="record.has_reconciled_items.raw_value"
+                                                type="object"
+                                                name="action_undo_reconciliation_reload"
+                                                class="btn btn-sm o_kit_bm_undo_btn"
+                                                title="Undo Partial Reconciliation">
+                                            <i class="oi" data-icon="undo"/>
+                                        </button>
+                                    </t>
+                                </div>
+
+                                <!-- Right: Signed Amount + Expand/Collapse Chevron -->
+                                <div class="o_kit_bm_right d-flex align-items-center justify-content-end gap-2 text-end text-nowrap flex-shrink-0">
+                                    <span t-att-class="record.amount.raw_value &lt; 0 ? 'o_kit_bm_amount fw-semibold text-danger' : 'o_kit_bm_amount fw-semibold text-success'">
+                                        <field name="amount"/>
+                                    </span>
+                                    <button type="button"
+                                            class="btn btn-sm o_kit_bm_toggle_btn"
+                                            title="Expand / Collapse Reconciliation Details"
+                                            aria-expanded="false">
+                                        <i class="oi" data-icon="keyboard_arrow_down"/>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Enterprise Collapsible Reconciliation Detail Sub-row (Collapsed by default) -->
+                            <div class="o_kit_bm_subrow d-flex align-items-center justify-content-between gap-3 w-100">
+                                <div class="o_kit_bm_left d-flex align-items-center gap-3 min-w-0 flex-grow-1">
+                                    <span class="o_kit_bm_date"/>
+                                    <div class="o_kit_bm_desc d-flex align-items-center gap-2 min-w-0 text-truncate">
+                                        <span t-if="record.partner_id.value" class="o_kit_bm_partner fw-medium text-nowrap">
+                                            <field name="partner_id"/>
+                                        </span>
+                                        <span t-if="record.reconciled_account_display.value" class="o_kit_bm_account text-truncate">
+                                            <field name="reconciled_account_display"/>
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="o_kit_bm_actions d-flex align-items-center gap-2 flex-shrink-0">
+                                    <a t-if="record.reconciled_info_badge.value"
+                                       type="object"
+                                       name="action_open_matched_move"
+                                       class="o_kit_bm_matched_link text-truncate">
+                                        <field name="reconciled_info_badge"/>
+                                    </a>
+                                    <a t-else=""
+                                       type="object"
+                                       name="action_open_move"
+                                       class="o_kit_bm_matched_link text-truncate">
+                                        View Journal Entry
+                                    </a>
+                                </div>
+                                <div class="o_kit_bm_right d-flex align-items-center justify-content-end gap-2 text-end text-nowrap flex-shrink-0">
+                                    <span class="o_kit_bm_amount o_kit_bm_sub_amount">
+                                        <field name="reconciled_counterpart_amount"/>
+                                    </span>
+                                    <button t-if="record.has_reconciled_items.raw_value"
+                                            type="object"
+                                            name="action_undo_reconciliation_reload"
+                                            class="btn btn-sm o_kit_bm_unmatch_x"
+                                            title="Unmatch">
+                                        <i class="oi" data-icon="close"/>
+                                    </button>
+                                    <span t-else="" class="o_kit_bm_action_spacer"/>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
     <!--  Account Bank Statement Line Tree View  -->
     <record id="account_bank_statement_line_view_tree" model="ir.ui.view">
         <field name="name">account.bank.statement.line.view.tree</field>
         <field name="model">account.bank.statement.line</field>
         <field name="arch" type="xml">
-            <list editable="top">
+            <list editable="top" default_order="date desc, id desc" decoration-bf="not is_reconciled">
+                <header>
+                    <button name="action_open_reconcile_screen" type="object" string="Reconcile"
+                            display="always" class="btn-secondary"/>
+                </header>
                 <field name="statement_complete" column_invisible="1"/>
                 <field name="statement_valid" column_invisible="1"/>
                 <field name="state" column_invisible="1"/>
-                <field name="is_reconciled" column_invisible="1"/>
                 <field name="to_check" column_invisible="1"/>
                 <field name="country_code" column_invisible="1"/>
                 <field name="currency_id" column_invisible="1"/>
@@ -57,12 +243,34 @@
                 <field name="date"
                        readonly="is_reconciled == True and amount != 0"
                        options="{'datepicker':{'warn_future':true}}"/>
-                <field name="payment_ref" string="Label"/>
+                <field name="payment_ref" string="Label" required="1"/>
                 <field name="partner_id" string="Partner"/>
                 <field name="amount"
-                       readonly="is_reconciled == True and amount != 0"/>
-                <field name="running_balance" string="Running Balance"/>
-                <field name="statement_id" string="Statement"/>
+                       readonly="is_reconciled == True and amount != 0"
+                       decoration-danger="amount &lt; 0"/>
+                <field name="running_balance" string="Running Balance" readonly="1"/>
+                <field name="statement_id" string="Statement" optional="hide"/>
+                <field name="reconciled_info_badge" string="Matched" optional="show" readonly="1"/>
+                <field name="is_reconciled" column_invisible="1"/>
+                <field name="has_reconciled_items" column_invisible="1"/>
+                <button name="action_open_set_partner_wizard" type="object"
+                        string="Set Partner" class="btn-primary btn-sm"
+                        invisible="is_reconciled or partner_id"/>
+                <button name="action_open_set_account_wizard" type="object"
+                        string="Set Account" class="btn-primary btn-sm"
+                        invisible="is_reconciled"/>
+                <button name="action_open_reconcile_match_wizard" type="object"
+                        string="Reconcile" class="btn-secondary btn-sm"
+                        invisible="is_reconciled"/>
+                <button name="action_undo_reconciliation_reload" type="object"
+                        string="Reconciled" icon="check"
+                        class="btn-success btn-sm rounded-pill o_kit_list_reconciled_btn"
+                        invisible="not is_reconciled"
+                        title="Click to Undo Reconciliation"/>
+                <button name="action_undo_reconciliation_reload" type="object"
+                        string="Undo" icon="undo"
+                        class="btn-link btn-sm text-warning"
+                        invisible="not has_reconciled_items"/>
             </list>
         </field>
     </record>
@@ -73,38 +281,40 @@
         <field name="model">account.bank.statement.line</field>
         <field name="arch" type="xml">
             <form string="Add a Transaction">
-                <field name="state" invisible="1"/>
-                <field name="statement_complete" invisible="1"/>
-                <field name="statement_valid" invisible="1"/>
-                <field name="is_reconciled" invisible="1"/>
-                <field name="suitable_journal_ids" invisible="1"/>
-                <field name="currency_id" invisible="1"/>
-                <group>
+                <sheet>
+                    <field name="state" invisible="1"/>
+                    <field name="statement_complete" invisible="1"/>
+                    <field name="statement_valid" invisible="1"/>
+                    <field name="is_reconciled" invisible="1"/>
+                    <field name="suitable_journal_ids" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
                     <group>
-                        <field name="date"
-                               readonly="is_reconciled == True and amount != 0"/>
-                        <field name="payment_ref" required="1"
-                               readonly="is_reconciled == True and amount != 0"/>
-                        <field name="partner_id"
-                               readonly="is_reconciled == True and amount != 0"/>
+                        <group>
+                            <field name="date"
+                                   readonly="is_reconciled == True and amount != 0"/>
+                            <field name="payment_ref" required="1"
+                                   readonly="is_reconciled == True and amount != 0"/>
+                            <field name="partner_id"
+                                   readonly="is_reconciled == True and amount != 0"/>
+                        </group>
+                        <group>
+                            <field name="amount"
+                                   readonly="is_reconciled == True and amount != 0"/>
+                            <field name="foreign_currency_id"
+                                   groups="base.group_multi_currency"
+                                   domain="[('id', '!=', currency_id)]"
+                                   options="{'no_open': True, 'no_create': True}"
+                                   readonly="is_reconciled == True and amount != 0"/>
+                            <field name="amount_currency"
+                                   groups="base.group_multi_currency"
+                                   invisible="foreign_currency_id == False"
+                                   readonly="is_reconciled == True and amount != 0"/>
+                            <field name="journal_id"
+                                   domain="[('type', 'in', context.get('journal_types', ['bank', 'cash']))]"
+                                   readonly="context.get('default_journal_id') and is_reconciled == True and amount != 0"/>
+                        </group>
                     </group>
-                    <group>
-                        <field name="amount"
-                               readonly="is_reconciled == True and amount != 0"/>
-                        <field name="foreign_currency_id"
-                               groups="base.group_multi_currency"
-                               domain="[('id', '!=', currency_id)]"
-                               options="{'no_open': True, 'no_create': True}"
-                               readonly="is_reconciled == True and amount != 0"/>
-                        <field name="amount_currency"
-                               groups="base.group_multi_currency"
-                               invisible="foreign_currency_id == False"
-                               readonly="is_reconciled == True and amount != 0"/>
-                        <field name="journal_id"
-                               domain="[('type', 'in', context.get('journal_types', ['bank', 'cash']))]"
-                               readonly="context.get('default_journal_id') and is_reconciled == True and amount != 0"/>
-                    </group>
-                </group>
+                </sheet>
             </form>
         </field>
     </record>

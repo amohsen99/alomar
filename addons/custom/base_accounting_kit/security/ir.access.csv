@@ -118,3 +118,7 @@ access_statements_pack_signatory_manager,account.statements.pack.signatory.manag
 access_statements_pack_readonly,account.statements.pack.readonly,account.statements.pack,account.group_account_readonly,r,
 access_statements_pack_user,account.statements.pack.user,account.statements.pack,account.group_account_user,crud,
 statements_pack_company_rule,Statements pack multi-company,account.statements.pack,,crud,"[('company_id', 'parent_of', company_ids)]"
+access_kit_bank_set_partner_wizard,kit.bank.set.partner.wizard,kit.bank.set.partner.wizard,account.group_account_basic,crud,
+access_kit_bank_set_account_wizard,kit.bank.set.account.wizard,kit.bank.set.account.wizard,account.group_account_basic,crud,
+access_kit_bank_reconcile_match_wizard,kit.bank.reconcile.match.wizard,kit.bank.reconcile.match.wizard,account.group_account_basic,crud,
+access_kit_bank_reconcile_match_line,kit.bank.reconcile.match.line,kit.bank.reconcile.match.line,account.group_account_basic,crud,

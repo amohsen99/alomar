@@ -1,0 +1,252 @@
+// ==============================================================================
+// Odoo Enterprise-Style Bank Matching Kanban Rows
+// Full-width sleek transaction rows with Set Partner / Set Account / Reconcile
+// ==============================================================================
+
+.o_kit_bank_matching_kanban {
+    .o_kanban_renderer {
+        display: flex !important;
+        flex-direction: column !important;
+        flex-wrap: nowrap !important;
+        padding: 12px 16px !important;
+        gap: 0 !important;
+        align-content: stretch !important;
+
+        .o_kanban_record {
+            width: 100% !important;
+            max-width: 100% !important;
+            min-width: 100% !important;
+            flex: 0 0 auto !important;
+            margin: 0 !important;
+            padding: 10px 36px 10px 16px !important;
+            border-radius: 0 !important;
+            border-left: none !important;
+            border-right: none !important;
+            border-top: none !important;
+            box-shadow: none !important;
+            position: relative !important;
+
+            &:first-child {
+                border-top-left-radius: 8px !important;
+                border-top-right-radius: 8px !important;
+                border-top: 1px solid var(--bs-border-color, #dee2e6) !important;
+            }
+
+            &:last-child {
+                border-bottom-left-radius: 8px !important;
+                border-bottom-right-radius: 8px !important;
+            }
+
+            .o_dropdown_kanban {
+                top: 12px !important;
+                right: 8px !important;
+                transform: none !important;
+                visibility: visible !important;
+                opacity: 0.8 !important;
+
+                &:hover {
+                    opacity: 1 !important;
+                }
+            }
+
+            // Collapsed by default; only show detail sub-row when expanded
+            .o_kit_bm_subrow {
+                display: none !important;
+            }
+
+            &.o_kit_bm_expanded {
+                border-left: 3px solid #8f5c82 !important;
+                padding-left: 13px !important;
+
+                .o_kit_bm_subrow {
+                    display: flex !important;
+                }
+            }
+        }
+
+        .o_kanban_ghost {
+            display: none !important;
+        }
+    }
+
+    .o_kit_bm_date {
+        width: 78px;
+        flex-shrink: 0;
+        font-size: 0.875rem;
+    }
+
+    .o_kit_bm_partner {
+        color: #1abc9c;
+    }
+
+    .o_kit_bm_label {
+        font-size: 0.9rem;
+    }
+
+    .o_kit_bm_actions {
+        min-width: 260px;
+        justify-content: flex-start;
+
+        @media (max-width: 767.98px) {
+            min-width: auto;
+            flex-wrap: wrap;
+        }
+    }
+
+    .o_kit_bm_pill,
+    .o_kit_bm_pill_secondary {
+        font-size: 0.8rem !important;
+        font-weight: 500 !important;
+        padding: 3px 10px !important;
+        border-radius: 5px !important;
+        line-height: 1.4 !important;
+    }
+
+    .o_kit_bm_reconciled_pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 11px;
+        border-radius: 999px;
+        background-color: #198754;
+        color: #ffffff !important;
+        font-size: 0.78rem;
+        font-weight: 600;
+        line-height: 1.35;
+        letter-spacing: 0.01em;
+
+        i.oi {
+            --oi-font-size: 15px;
+            font-size: 15px !important;
+            color: #ffffff !important;
+        }
+    }
+
+    .o_kit_bm_undo_btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        padding: 0 !important;
+        border-radius: 50% !important;
+        background: transparent !important;
+        border: 1px solid transparent !important;
+        color: #cbd5e1 !important;
+        transition: background-color 0.15s ease, color 0.15s ease;
+
+        i.oi {
+            --oi-font-size: 17px;
+            font-size: 17px !important;
+            color: inherit !important;
+        }
+
+        &:hover,
+        &:focus {
+            background-color: rgba(156, 163, 175, 0.2) !important;
+            color: #ffffff !important;
+        }
+    }
+
+    .o_kit_bm_right {
+        min-width: 150px;
+    }
+
+    .o_kit_bm_toggle_btn,
+    .o_kit_bm_unmatch_x,
+    .o_kit_bm_action_spacer {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        flex-shrink: 0;
+    }
+
+    .o_kit_bm_toggle_btn {
+        padding: 0 !important;
+        border-radius: 50% !important;
+        background: transparent !important;
+        border: none !important;
+        color: #cbd5e1 !important;
+        transition: background-color 0.15s ease, color 0.15s ease;
+
+        i.oi {
+            --oi-font-size: 20px;
+            font-size: 20px !important;
+            color: inherit !important;
+        }
+
+        &:hover,
+        &:focus {
+            background-color: rgba(156, 163, 175, 0.2) !important;
+            color: #ffffff !important;
+        }
+    }
+
+    .o_kit_bm_subrow {
+        margin-top: 8px;
+        padding-top: 8px;
+        border-top: 1px solid rgba(148, 163, 184, 0.14);
+        font-size: 0.85rem;
+
+        .o_kit_bm_account {
+            opacity: 0.85;
+        }
+
+        .o_kit_bm_matched_link {
+            color: #2dd4bf !important;
+            font-weight: 500;
+            text-decoration: none;
+            max-width: 280px;
+
+            &:hover {
+                color: #5eead4 !important;
+                text-decoration: underline;
+            }
+        }
+
+        .o_kit_bm_sub_amount {
+            font-size: 0.86rem;
+            opacity: 0.9;
+        }
+
+        .o_kit_bm_unmatch_x {
+            padding: 0 !important;
+            line-height: 1 !important;
+            background: transparent !important;
+            border: none !important;
+            color: #cbd5e1 !important;
+
+            i.oi {
+                --oi-font-size: 16px;
+                font-size: 16px !important;
+                color: inherit !important;
+            }
+
+            &:hover {
+                color: #f87171 !important;
+            }
+        }
+    }
+
+    .o_kit_bm_amount {
+        min-width: 110px;
+        font-size: 0.92rem;
+    }
+}
+
+.o_kit_list_reconciled_btn {
+    background-color: #198754 !important;
+    border-color: #198754 !important;
+    color: #ffffff !important;
+    padding: 2px 10px !important;
+    font-size: 0.76rem !important;
+    font-weight: 600 !important;
+    line-height: 1.35 !important;
+
+    &:hover {
+        background-color: #157347 !important;
+        border-color: #146c43 !important;
+    }
+}

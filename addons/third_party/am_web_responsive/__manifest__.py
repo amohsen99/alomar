@@ -1,21 +1,22 @@
 {
     "name": "AM Web Responsive Extension",
-    "summary": "Adds Drag & Drop App Ordering and Mobile Enterprise Apps Grid to OCA Web Responsive (Odoo 20)",
+    "summary": "Adds Drag & Drop App Ordering and Mobile Enterprise Navigation to Web Responsive (Odoo 20)",
     "version": "20.0.1.0.0",
     "category": "Website",
     "author": "AM Solutions (Ahmed & Mohsen)",
     "license": "LGPL-3",
-    "depends": ["base", "web", "web_responsive"],
+    "depends": ["base", "base_setup", "web", "responsive_web"],
     "assets": {
         "web.assets_backend": [
             "am_web_responsive/static/src/xml/apps_menu_patch.xml",
             "am_web_responsive/static/src/xml/mobile_sidebar_patch.xml",
             "am_web_responsive/static/src/js/apps_menu_patch.js",
-            "am_web_responsive/static/src/js/apps_menu_mobile.js",
             "am_web_responsive/static/src/js/mobile_sidebar_patch.js",
             "am_web_responsive/static/src/js/am_theme_service.js",
             "am_web_responsive/static/src/scss/apps_menu_mobile.scss",
             "am_web_responsive/static/src/scss/mobile_sidebar.scss",
+            "am_web_responsive/static/src/scss/enterprise_navbar.scss",
+            "am_web_responsive/static/src/scss/enterprise_dark_mode.scss",
         ],
     },
     "data": [

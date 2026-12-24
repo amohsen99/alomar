@@ -32,3 +32,4 @@ from . import followup_dispatch
 from . import balance_statement_mailing
 from . import cheque_return
 from . import followup_call_outcome
+from . import bank_matching_wizards

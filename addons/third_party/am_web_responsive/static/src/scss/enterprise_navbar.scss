@@ -1,0 +1,385 @@
+// ==============================================================================
+// Odoo Enterprise UI & Multi-Theme System for AM Web Responsive (Odoo 20)
+// Themes: enterprise_dark | enterprise | milk | community
+// ==============================================================================
+
+// ------------------------------------------------------------------------------
+// 1. Theme CSS Variables
+// ------------------------------------------------------------------------------
+:root,
+[data-am-apps-theme="enterprise_dark"] {
+    --am-home-bg-color: #1b1d24;
+    --am-home-bg-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+    --am-home-bg-size: 20px 20px;
+    --am-home-text-color: #f1f5f9;
+    --am-home-text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+    --am-tile-bg: #262936;
+    --am-tile-border: 1px solid rgba(255, 255, 255, 0.08);
+    --am-tile-shadow: 0 4px 12px rgba(0, 0, 0, 0.35), 0 1px 3px rgba(0, 0, 0, 0.25);
+    --am-tile-hover-bg: #2e3242;
+    --am-tile-hover-border: 1px solid rgba(255, 255, 255, 0.18);
+    --am-tile-hover-shadow: 0 10px 24px rgba(0, 0, 0, 0.48), 0 2px 6px rgba(0, 0, 0, 0.3);
+    --am-systray-home-color: #e2e8f0;
+    --am-modal-bg: #232632;
+    --am-modal-border: rgba(255, 255, 255, 0.1);
+    --am-modal-text: #f1f5f9;
+    --am-modal-hover: rgba(255, 255, 255, 0.08);
+}
+
+[data-am-apps-theme="enterprise"] {
+    --am-home-bg-color: #f4f5f8;
+    --am-home-bg-image:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(113, 75, 103, 0.12), transparent),
+        radial-gradient(rgba(15, 23, 42, 0.075) 1px, transparent 1px);
+    --am-home-bg-size: 100% 100%, 20px 20px;
+    --am-home-text-color: #1e293b;
+    --am-home-text-shadow: 0 1px 1px rgba(255, 255, 255, 0.8);
+    --am-tile-bg: #ffffff;
+    --am-tile-border: 1px solid rgba(15, 23, 42, 0.08);
+    --am-tile-shadow: 0 3px 10px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    --am-tile-hover-bg: #ffffff;
+    --am-tile-hover-border: 1px solid rgba(113, 75, 103, 0.25);
+    --am-tile-hover-shadow: 0 10px 24px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.06);
+    --am-systray-home-color: #1e293b;
+    --am-modal-bg: #ffffff;
+    --am-modal-border: rgba(15, 23, 42, 0.1);
+    --am-modal-text: #1e293b;
+    --am-modal-hover: #f1f5f9;
+}
+
+[data-am-apps-theme="milk"] {
+    --am-home-bg-color: #eef2f6;
+    --am-home-bg-image: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+    --am-home-bg-size: cover;
+    --am-home-text-color: #0f172a;
+    --am-home-text-shadow: 0 1px 2px rgba(255, 255, 255, 0.9);
+    --am-tile-bg: rgba(255, 255, 255, 0.92);
+    --am-tile-border: 1px solid rgba(255, 255, 255, 0.9);
+    --am-tile-shadow: 0 6px 18px rgba(15, 23, 42, 0.07), 0 1px 3px rgba(15, 23, 42, 0.05);
+    --am-tile-hover-bg: #ffffff;
+    --am-tile-hover-border: 1px solid rgba(15, 23, 42, 0.12);
+    --am-tile-hover-shadow: 0 14px 28px rgba(15, 23, 42, 0.12), 0 3px 8px rgba(15, 23, 42, 0.06);
+    --am-systray-home-color: #0f172a;
+    --am-modal-bg: #ffffff;
+    --am-modal-border: rgba(15, 23, 42, 0.08);
+    --am-modal-text: #0f172a;
+    --am-modal-hover: #f1f5f9;
+}
+
+[data-am-apps-theme="community"] {
+    --am-home-bg-color: #4f3549;
+    --am-home-bg-image:
+        radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px),
+        linear-gradient(145deg, #714b67 0%, #51354a 55%, #372333 100%);
+    --am-home-bg-size: 22px 22px, 100% 100%;
+    --am-home-text-color: #ffffff;
+    --am-home-text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+    --am-tile-bg: rgba(255, 255, 255, 0.96);
+    --am-tile-border: 1px solid rgba(255, 255, 255, 0.25);
+    --am-tile-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
+    --am-tile-hover-bg: #ffffff;
+    --am-tile-hover-border: 1px solid rgba(255, 255, 255, 0.5);
+    --am-tile-hover-shadow: 0 12px 26px rgba(0, 0, 0, 0.32);
+    --am-systray-home-color: #ffffff;
+    --am-modal-bg: #ffffff;
+    --am-modal-border: rgba(0, 0, 0, 0.12);
+    --am-modal-text: #1e293b;
+    --am-modal-hover: #f3e8f0;
+}
+
+// ------------------------------------------------------------------------------
+// 2. Enterprise Dark Navbar Harmonization
+// ------------------------------------------------------------------------------
+[data-am-apps-theme="enterprise_dark"] .o_main_navbar {
+    background-color: #1b1d24 !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+    color: #f1f5f9 !important;
+
+    .o_nav_entry,
+    .dropdown-toggle,
+    .o_menu_brand {
+        color: #e2e8f0 !important;
+        background: transparent !important;
+
+        &:hover,
+        &:focus {
+            color: #ffffff !important;
+            background-color: rgba(255, 255, 255, 0.08) !important;
+        }
+    }
+}
+
+// ------------------------------------------------------------------------------
+// 3. Enterprise Home Menu Button (App Icon + Name -> '<' Chevron on Hover)
+// ------------------------------------------------------------------------------
+.o_am_enterprise_home_btn {
+    color: var(--NavBar-entry-color, #ffffff);
+    height: 100%;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+    text-decoration: none;
+    border-radius: 6px;
+
+    &:hover,
+    &:focus-visible {
+        color: var(--NavBar-entry-color--hover, #ffffff);
+        background-color: var(--NavBar-entry-backgroundColor--hover, rgba(255, 255, 255, 0.08)) !important;
+        outline: none;
+
+        .o_am_app_icon_normal {
+            opacity: 0;
+            transform: scale(0.85);
+        }
+
+        .o_am_app_icon_hover {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+}
+
+.o_am_home_icon_wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+}
+
+.o_am_app_icon_normal,
+.o_am_app_icon_hover {
+    position: absolute;
+    inset: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+.o_am_app_icon_normal {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.o_am_app_icon_hover {
+    opacity: 0;
+    transform: translateX(3px);
+}
+
+.o_am_navbar_app_icon {
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+    border-radius: 4px;
+}
+
+.o_am_navbar_app_oi {
+    font-size: 1.2rem;
+    line-height: 1;
+}
+
+.o_am_navbar_app_name {
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.2;
+    max-width: 180px;
+}
+
+// Mirror chevrons in RTL languages (Arabic)
+[dir="rtl"] .o_am_back_arrow,
+.o_rtl .o_am_back_arrow {
+    transform: scaleX(-1);
+}
+
+// ------------------------------------------------------------------------------
+// 4. Enterprise Home Screen (Full-Screen App Drawer Grid)
+// ------------------------------------------------------------------------------
+.oh_dashboards {
+    background-color: var(--am-home-bg-color) !important;
+    background-image: var(--am-home-bg-image) !important;
+    background-size: var(--am-home-bg-size) !important;
+    background-repeat: repeat !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+
+    .nav-container {
+        width: 100% !important;
+        min-height: 100vh !important;
+        height: auto !important;
+        margin-top: 0 !important;
+        padding: 72px 24px 48px !important;
+        display: flex !important;
+        justify-content: center !important;
+        align-items: flex-start !important;
+        float: none !important;
+        overflow: visible !important;
+    }
+
+    .app-menu {
+        display: grid !important;
+        grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+        gap: 28px 20px !important;
+        width: 100% !important;
+        max-width: 840px !important;
+        margin: 0 auto !important;
+        padding: 12px 0 !important;
+
+        @media (max-width: 991.98px) {
+            grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+            max-width: 600px !important;
+            gap: 22px 14px !important;
+        }
+
+        @media (max-width: 575.98px) {
+            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+            gap: 18px 10px !important;
+        }
+    }
+
+    .dropdown-item.o_app.mt0 {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        padding: 6px 4px !important;
+        margin: 0 !important;
+        background: transparent !important;
+        border: none !important;
+        text-decoration: none !important;
+        cursor: pointer !important;
+        transition: transform 0.16s ease !important;
+
+        &:hover,
+        &:focus {
+            background: transparent !important;
+            transform: translateY(-3px);
+
+            .img-wrap {
+                background-color: var(--am-tile-hover-bg) !important;
+                border: var(--am-tile-hover-border) !important;
+                box-shadow: var(--am-tile-hover-shadow) !important;
+            }
+        }
+    }
+
+    .img-wrap {
+        width: 72px !important;
+        height: 72px !important;
+        padding: 12px !important;
+        margin-bottom: 10px !important;
+        border-radius: 12px !important;
+        background-color: var(--am-tile-bg) !important;
+        border: var(--am-tile-border) !important;
+        box-shadow: var(--am-tile-shadow) !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        transition: background-color 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease !important;
+
+        @media (max-width: 575.98px) {
+            width: 64px !important;
+            height: 64px !important;
+            padding: 10px !important;
+            border-radius: 11px !important;
+        }
+    }
+
+    .app-icon-img {
+        width: 44px !important;
+        height: 44px !important;
+        margin: 0 !important;
+        object-fit: contain !important;
+    }
+
+    .app-icon-font {
+        font-size: 34px !important;
+        margin: 0 !important;
+    }
+
+    .a_app_menu_title {
+        color: var(--am-home-text-color) !important;
+        text-shadow: var(--am-home-text-shadow) !important;
+        font-size: 13px !important;
+        font-weight: 500 !important;
+        line-height: 1.3 !important;
+        text-align: center !important;
+        max-width: 112px !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
+    }
+}
+
+// ------------------------------------------------------------------------------
+// 5. Clean Transparent Enterprise Topbar on Home Menu
+//    (Removes Cybrosys's purple corner box and adapts icon colors to theme)
+// ------------------------------------------------------------------------------
+body:has(.oh_dashboards) {
+    header.o_navbar,
+    .o_main_navbar {
+        height: 46px !important;
+        min-height: 46px !important;
+        background: transparent !important;
+        border-bottom: none !important;
+        box-shadow: none !important;
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        z-index: 1030 !important;
+    }
+
+    .o_menu_sections {
+        display: none !important;
+    }
+
+    .o_am_enterprise_home_btn {
+        color: var(--am-systray-home-color) !important;
+    }
+
+    .o_menu_systray {
+        position: static !important;
+        background-color: transparent !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        padding: 0 12px !important;
+
+        *,
+        .btn,
+        .o-nav-btn,
+        div,
+        button {
+            color: var(--am-systray-home-color) !important;
+        }
+    }
+}
+
+// ------------------------------------------------------------------------------
+// 6. Enterprise Search Modal Styling
+// ------------------------------------------------------------------------------
+.oh_dashboards .responsive-modal-content {
+    background-color: var(--am-modal-bg) !important;
+    border: 1px solid var(--am-modal-border) !important;
+    border-radius: 12px !important;
+    color: var(--am-modal-text) !important;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45) !important;
+
+    .responsive_search_input {
+        background: transparent !important;
+        color: var(--am-modal-text) !important;
+        border: none !important;
+        box-shadow: none !important;
+    }
+
+    .o-menu-search-result {
+        color: var(--am-modal-text) !important;
+        border-radius: 8px !important;
+        padding: 8px 12px !important;
+
+        &:hover {
+            background-color: var(--am-modal-hover) !important;
+        }
+    }
+}

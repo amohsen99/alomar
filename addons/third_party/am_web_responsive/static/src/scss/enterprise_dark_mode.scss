@@ -1,0 +1,1252 @@
+// ==============================================================================
+// Full Odoo Enterprise Dark Mode for Odoo 20 Community
+// Scoped to [data-am-apps-theme="enterprise_dark"]
+// Matches the exact Odoo Enterprise Dark palette across all backend views:
+//   Canvas: #1b1d24 | Surface: #242731 | Elevated: #2c303d | Border: #343948
+//   Text: #e5e7eb | Muted: #9ca3af | Accent: #2dd4bf | Primary: #8f5c82
+// ==============================================================================
+
+html[data-am-apps-theme="enterprise_dark"],
+body[data-am-apps-theme="enterprise_dark"] {
+    color-scheme: dark;
+
+    // Bootstrap / Odoo CSS Custom Properties Override
+    --body-bg: #1b1d24;
+    --body-color: #e5e7eb;
+    --bs-body-bg: #1b1d24;
+    --bs-body-color: #e5e7eb;
+    --bs-emphasis-color: #f9fafb;
+    --bs-secondary-color: #9ca3af;
+    --bs-tertiary-bg: #242731;
+    --bs-secondary-bg: #242731;
+    --bs-border-color: #343948;
+    --bs-border-color-translucent: rgba(255, 255, 255, 0.1);
+    --bs-link-color: #2dd4bf;
+    --bs-link-hover-color: #5eead4;
+    --bs-code-color: #9ca3af;
+    --bs-card-bg: #242731;
+    --bs-card-border-color: #343948;
+    --bs-table-bg: #242731;
+    --bs-table-color: #e5e7eb;
+    --bs-table-striped-bg: #282c38;
+    --bs-table-hover-bg: #2f3443;
+    --bs-table-border-color: #323746;
+
+    --o-view-background-color: #1b1d24;
+    --ControlPanel-background-color: #1b1d24;
+    --SearchBar-background-color: #1f222b;
+    --ListRenderer-table-bg: #242731;
+    --ListRenderer-thead-bg-color: #1f222b;
+    --KanbanRecord-background-color: #242731;
+    --KanbanView-background-color: #1b1d24;
+    --FormSheet-background-color: #242731;
+
+    background-color: #1b1d24 !important;
+    color: #e5e7eb !important;
+
+    // --------------------------------------------------------------------------
+    // 1. Main Layout, Action Manager & Control Panel
+    // --------------------------------------------------------------------------
+    .o_web_client,
+    .o_action_manager,
+    .o_action,
+    .o_content,
+    .o_view_controller {
+        background-color: #1b1d24 !important;
+        color: #e5e7eb !important;
+    }
+
+    .o_control_panel {
+        background-color: #1b1d24 !important;
+        border-bottom: 1px solid #2e3240 !important;
+        color: #e5e7eb !important;
+
+        .breadcrumb,
+        .breadcrumb-item,
+        .o_last_breadcrumb_item,
+        .o_breadcrumb {
+            color: #f3f4f6 !important;
+            background: transparent !important;
+
+            a {
+                color: #2dd4bf !important;
+            }
+        }
+
+        .o_cp_searchview {
+            .o_searchview {
+                background-color: #1f222b !important;
+                border: 1px solid #383e4f !important;
+                border-radius: 6px !important;
+                color: #f3f4f6 !important;
+
+                &:focus-within {
+                    border-color: #2dd4bf !important;
+                    box-shadow: 0 0 0 1px rgba(45, 212, 191, 0.25) !important;
+                }
+
+                .o_searchview_input {
+                    background: transparent !important;
+                    color: #f3f4f6 !important;
+
+                    &::placeholder {
+                        color: #6b7280 !important;
+                    }
+                }
+
+                .o_searchview_facet {
+                    background-color: #2c303d !important;
+                    border: 1px solid #3f4556 !important;
+                    color: #f3f4f6 !important;
+
+                    .o_searchview_facet_label {
+                        background-color: #8f5c82 !important;
+                        color: #ffffff !important;
+                    }
+                }
+            }
+        }
+
+        .o_cp_action_menus .btn,
+        .o_cp_action_menus .dropdown-toggle,
+        .o_cp_action_menus button,
+        .o_cp_action_menus .o_btn_circle,
+        .o_control_panel_breadcrumbs .btn,
+        .o_control_panel_breadcrumbs button,
+        .o_breadcrumb .o-dropdown button,
+        .o_breadcrumb .btn-light,
+        .o_btn_circle {
+            background: transparent !important;
+            background-color: transparent !important;
+            border-color: transparent !important;
+            color: #9ca3af !important;
+
+            &:hover {
+                background-color: #2e3240 !important;
+                color: #ffffff !important;
+            }
+        }
+
+        .o_searchview_dropdown_toggler {
+            background-color: #262a36 !important;
+            border-color: #383e4f !important;
+            color: #d1d5db !important;
+
+            &:hover {
+                background-color: #323746 !important;
+                color: #ffffff !important;
+            }
+        }
+
+        .o_cp_switch_buttons .btn,
+        .o_pager .btn {
+            background-color: #262a36 !important;
+            border-color: #383e4f !important;
+            color: #d1d5db !important;
+
+            &:hover {
+                background-color: #323746 !important;
+                color: #ffffff !important;
+            }
+
+            &.active {
+                background-color: #3a3f51 !important;
+                color: #ffffff !important;
+                border-color: #4b5268 !important;
+            }
+        }
+    }
+
+    // --------------------------------------------------------------------------
+    // 2. Buttons & Links
+    // --------------------------------------------------------------------------
+    .btn-primary {
+        background-color: #8f5c82 !important;
+        border-color: #8f5c82 !important;
+        color: #ffffff !important;
+
+        &:hover,
+        &:focus {
+            background-color: #a36a94 !important;
+            border-color: #a36a94 !important;
+        }
+    }
+
+    .btn-secondary,
+    .btn-light,
+    .btn-outline-secondary {
+        background-color: #2b2f3c !important;
+        border-color: #3d4354 !important;
+        color: #e5e7eb !important;
+
+        &:hover,
+        &:focus {
+            background-color: #363b4b !important;
+            border-color: #4b5268 !important;
+            color: #ffffff !important;
+        }
+    }
+
+    // Global cog / circle buttons (⋮) anywhere in control panel, breadcrumb, or kanban cards
+    .o_cp_action_menus .btn,
+    .o_cp_action_menus button,
+    button.o_btn_circle,
+    .o_btn_circle,
+    .o_btn_circle.btn-light,
+    .o_dropdown_kanban .dropdown-toggle {
+        --btn-bg: transparent;
+        --btn-border-color: transparent;
+        --btn-hover-bg: #2e3240;
+        --btn-hover-border-color: #3d4354;
+        --btn-active-bg: #363b4b;
+        --btn-active-border-color: #4b5268;
+        --btn-color: #9ca3af;
+        --btn-hover-color: #ffffff;
+        background: transparent !important;
+        background-color: transparent !important;
+        border-color: transparent !important;
+        box-shadow: none !important;
+        color: #9ca3af !important;
+
+        &::before {
+            background: transparent !important;
+            background-color: transparent !important;
+            border-color: transparent !important;
+        }
+
+        &:hover,
+        &:focus,
+        &.show {
+            background-color: transparent !important;
+            color: #ffffff !important;
+
+            &::before {
+                background: #2e3240 !important;
+                background-color: #2e3240 !important;
+                border-color: #3d4354 !important;
+            }
+        }
+    }
+
+    .btn-outline-primary {
+        color: #d8a7cb !important;
+        border-color: #8f5c82 !important;
+        background-color: transparent !important;
+
+        &:hover {
+            background-color: #8f5c82 !important;
+            color: #ffffff !important;
+        }
+    }
+
+    a:not(.btn):not(.dropdown-item):not(.o_app) {
+        color: #2dd4bf;
+
+        &:hover {
+            color: #5eead4;
+        }
+    }
+
+    // --------------------------------------------------------------------------
+    // 3. List View & Embedded One2many Tables + Empty State (nocontent)
+    // --------------------------------------------------------------------------
+    .o_list_view,
+    .o_list_renderer {
+        --ListRenderer-thead-bg-color: #1f222b;
+        --ListRenderer-tfoot-bg-color: #1f222b;
+        --ListRenderer-thead-border-end-color: #343948;
+        --ListRendererGrouped__th-bg-color: #242731;
+        background-color: #1b1d24 !important;
+    }
+
+    .o_list_table {
+        background-color: #242731 !important;
+        color: #e5e7eb !important;
+
+        thead,
+        thead tr,
+        thead th {
+            background: #1f222b !important;
+            background-color: #1f222b !important;
+            background-image: none !important;
+            color: #9ca3af !important;
+            border-bottom: 1px solid #343948 !important;
+            border-color: #343948 !important;
+        }
+
+        tbody tr {
+            background-color: #242731 !important;
+            color: #e5e7eb !important;
+            border-color: #2e3240 !important;
+
+            &:nth-of-type(odd) {
+                background-color: #272b36 !important;
+            }
+
+            &:hover {
+                background-color: #303545 !important;
+            }
+
+            &.o_data_row.o_selected_row {
+                background-color: rgba(143, 92, 130, 0.25) !important;
+            }
+
+            td {
+                background-color: transparent !important;
+                color: #e5e7eb !important;
+                border-color: #2e3240 !important;
+
+                .btn-link.text-warning,
+                button.text-warning {
+                    color: #facc15 !important;
+                    background-color: transparent !important;
+                    opacity: 1 !important;
+
+                    &:hover,
+                    &:focus {
+                        color: #fde047 !important;
+                        background-color: rgba(250, 204, 21, 0.12) !important;
+                    }
+                }
+            }
+        }
+
+        tfoot,
+        tfoot tr,
+        tfoot td {
+            background-color: #1f222b !important;
+            color: #f3f4f6 !important;
+            border-top: 1px solid #343948 !important;
+        }
+    }
+
+    // Empty state / Sample data overlay
+    .o_view_nocontent {
+        background-color: transparent !important;
+
+        .o_nocontent_help {
+            color: #e5e7eb !important;
+            background-color: rgba(27, 29, 36, 0.82) !important;
+            border-radius: 12px !important;
+            padding: 20px 28px !important;
+
+            p,
+            .o_view_nocontent_smiling_face,
+            .o_view_nocontent_empty_folder {
+                color: #f3f4f6 !important;
+            }
+        }
+    }
+
+    .o_sample_data_disabled {
+        thead,
+        thead tr,
+        thead th {
+            background-color: #1f222b !important;
+            color: #9ca3af !important;
+        }
+    }
+
+    // --------------------------------------------------------------------------
+    // 4. Kanban View & Accounting Dashboard
+    // --------------------------------------------------------------------------
+    .o_kanban_view,
+    .o_kanban_renderer {
+        background-color: #1b1d24 !important;
+
+        .o_kanban_record,
+        .o_kanban_card_header,
+        .o_kanban_card_content,
+        .o_kanban_card_manage_pane,
+        .card {
+            background-color: #242731 !important;
+            border-color: #343948 !important;
+            color: #e5e7eb !important;
+
+            &:hover {
+                border-color: #4b5268 !important;
+            }
+        }
+
+        .o_kanban_record_title,
+        .o_primary {
+            color: #2dd4bf !important;
+        }
+
+        // Apps / Module cards headings & descriptions
+        .oe_module_vignette,
+        .o_kanban_record {
+            h1,
+            h2,
+            h3,
+            h4,
+            h5,
+            .oe_module_name,
+            .o_kanban_record_headings strong,
+            .oe_module_desc h4 {
+                color: #f3f4f6 !important;
+            }
+
+            .oe_module_desc p,
+            .oe_module_desc code,
+            .oe_module_desc .text-muted {
+                color: #9ca3af !important;
+            }
+        }
+
+        .text-muted,
+        .text-black-50 {
+            color: #9ca3af !important;
+        }
+    }
+
+    // Left Search Panel (Apps categories, Employees departments, etc.)
+    .o_search_panel {
+        background-color: #1b1d24 !important;
+        border-right: 1px solid #2e3240 !important;
+        color: #cbd5e1 !important;
+
+        .o_search_panel_section_header {
+            color: #e5e7eb !important;
+        }
+
+        .list-group-item,
+        .o_search_panel_category_value,
+        .o_search_panel_filter_value {
+            background-color: transparent !important;
+            border-color: transparent !important;
+            color: #cbd5e1 !important;
+
+            .o_search_panel_label,
+            .o_search_panel_label_title,
+            label,
+            span {
+                color: #cbd5e1 !important;
+            }
+
+            .o_search_panel_counter {
+                color: #9ca3af !important;
+            }
+
+            &:hover > .o_search_panel_label,
+            &.list-group-item-action:hover {
+                background-color: #262a36 !important;
+                color: #ffffff !important;
+            }
+
+            &.active,
+            > .o_search_panel_label.active,
+            .list-group-item-action.active {
+                background-color: #2e3240 !important;
+                border-color: transparent !important;
+                color: #ffffff !important;
+                border-radius: 6px !important;
+
+                .o_search_panel_label_title,
+                span {
+                    color: #ffffff !important;
+                    font-weight: 600 !important;
+                }
+            }
+        }
+    }
+
+    // Accounting Dashboard KPI cards (Odoo 20 account_dashboard_kpis & base_accounting_kit)
+    .o_account_dashboard_kpis_wrapper,
+    .o_account_dashboard_kpis {
+        background-color: transparent !important;
+    }
+
+    .o_account_dashboard_kpi_card {
+        background-color: #242731 !important;
+        border: 1px solid #343948 !important;
+        color: #e5e7eb !important;
+
+        &:not(:disabled):hover {
+            border-color: #8f5c82 !important;
+            background-color: #2b2734 !important;
+        }
+
+        &:disabled {
+            background-color: #21242d !important;
+            border-color: #2e3240 !important;
+            opacity: 0.85 !important;
+        }
+
+        .o_account_dashboard_kpi_header,
+        .o_account_dashboard_kpi_name {
+            color: #c5cbd6 !important;
+        }
+
+        .o_account_dashboard_kpi_value {
+            color: #ffffff !important;
+        }
+    }
+
+    .o_account_dashboard_kpi_invoice_layout_card {
+        border: 2px dashed #6c7a89 !important;
+        background-color: #2c3238 !important;
+
+        .o_account_dashboard_kpi_header {
+            color: #e5e8e8 !important;
+        }
+    }
+
+    .o_account_kanban,
+    .o_dashboard_kpi,
+    .o_kit_review_overview,
+    .o_kit_collections_dashboard {
+        background-color: #1b1d24 !important;
+        color: #e5e7eb !important;
+
+        .card,
+        .o_kanban_record,
+        .bg-white,
+        .bg-view,
+        .bg-light,
+        .bg-100,
+        .bg-200 {
+            background-color: #242731 !important;
+            border-color: #343948 !important;
+            color: #e5e7eb !important;
+        }
+    }
+
+    // --------------------------------------------------------------------------
+    // 5. Form View, Statusbar, Notebook & Chatter
+    // --------------------------------------------------------------------------
+    .o_form_view {
+        background-color: #1b1d24 !important;
+
+        .o_form_statusbar {
+            background-color: #1f222b !important;
+            border-bottom: 1px solid #343948 !important;
+
+            .o_statusbar_status {
+                .o_arrow_button,
+                .btn {
+                    background-color: #262a36 !important;
+                    color: #9ca3af !important;
+                    border-color: #383e4f !important;
+
+                    &::before,
+                    &::after {
+                        border-left-color: #262a36 !important;
+                    }
+
+                    &.o_arrow_button_current,
+                    &.active {
+                        background-color: #2d4a4e !important;
+                        color: #ffffff !important;
+                        border-color: #2dd4bf !important;
+
+                        &::before,
+                        &::after {
+                            border-left-color: #2d4a4e !important;
+                        }
+                    }
+                }
+            }
+        }
+
+        .o_form_sheet_bg {
+            background-color: #1b1d24 !important;
+            border-color: #343948 !important;
+        }
+
+        .o_form_renderer,
+        .o_form_nosheet {
+            background-color: #242731 !important;
+            color: #e5e7eb !important;
+        }
+
+        .o_form_sheet,
+        .o_form_nosheet {
+            background-color: #242731 !important;
+            border: 1px solid #343948 !important;
+            color: #e5e7eb !important;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35) !important;
+
+            h1,
+            h2,
+            h3,
+            .oe_title,
+            .oe_title span,
+            .oe_title input {
+                color: #f3f4f6 !important;
+            }
+
+            // Enterprise-style clean borderless inputs inside Form Sheet
+            input:not([type="checkbox"]):not([type="radio"]),
+            textarea,
+            select,
+            .o_input {
+                background-color: transparent !important;
+                border-top: none !important;
+                border-left: none !important;
+                border-right: none !important;
+                border-bottom: 1px solid transparent !important;
+                border-radius: 0 !important;
+                box-shadow: none !important;
+                color: #e5e7eb !important;
+
+                &:hover {
+                    border-bottom-color: #3f4556 !important;
+                }
+
+                &:focus {
+                    border-bottom-color: #2dd4bf !important;
+                    background-color: transparent !important;
+                }
+            }
+
+            // Required / Invalid field highlight (matches Enterprise red tint)
+            .o_field_invalid {
+                input,
+                textarea,
+                select,
+                .o_input {
+                    background-color: rgba(239, 68, 68, 0.16) !important;
+                    border-bottom-color: #ef4444 !important;
+                }
+            }
+
+            .o_form_label.o_field_invalid,
+            .o_wrap_label .o_form_label.text-danger,
+            .text-danger {
+                color: #f87171 !important;
+            }
+        }
+
+        .o_horizontal_separator {
+            color: #f3f4f6 !important;
+            border-bottom-color: #343948 !important;
+        }
+
+        .o_form_label {
+            color: #cbd5e1 !important;
+        }
+
+        .o_notebook_headers,
+        .o_notebook_content,
+        .tab-content,
+        .tab-pane {
+            background-color: #242731 !important;
+            color: #e5e7eb !important;
+        }
+
+        .nav-tabs {
+            background-color: #1f222b !important;
+            border-bottom-color: #343948 !important;
+
+            .nav-link {
+                color: #9ca3af !important;
+                background-color: transparent !important;
+                border-color: transparent !important;
+
+                &:hover {
+                    color: #e5e7eb !important;
+                }
+
+                &.active {
+                    color: #f3f4f6 !important;
+                    background-color: #2c303d !important;
+                    border-color: #343948 #343948 #2c303d !important;
+                }
+            }
+        }
+    }
+
+    // Chatter
+    .o-mail-Chatter,
+    .o-mail-ChatterContainer,
+    .o-mail-Form-chatter {
+        background-color: #1f222b !important;
+        border-color: #343948 !important;
+        color: #e5e7eb !important;
+
+        .o-mail-Chatter-top,
+        .o-mail-Chatter-topbar {
+            background-color: #1f222b !important;
+            border-bottom: 1px solid #343948 !important;
+            color: #e5e7eb !important;
+
+            .btn-link {
+                color: #9ca3af !important;
+
+                &:hover {
+                    color: #ffffff !important;
+                }
+            }
+        }
+
+        .o-mail-Message,
+        .o-mail-Composer {
+            background-color: #242731 !important;
+            border-color: #343948 !important;
+            color: #e5e7eb !important;
+        }
+
+        .o-mail-Composer-input {
+            background-color: #1b1d24 !important;
+            color: #f3f4f6 !important;
+            border-color: #383e4f !important;
+        }
+    }
+
+    // --------------------------------------------------------------------------
+    // 6. Settings Page (Left App Sidebar + Settings Panes)
+    // --------------------------------------------------------------------------
+    .o_base_settings {
+        background-color: #1b1d24 !important;
+
+        .o_setting_container {
+            background-color: #1b1d24 !important;
+
+            .settings_tab {
+                background-color: #181a20 !important;
+                border-right: 1px solid #2e3240 !important;
+
+                .tab {
+                    color: #cbd5e1 !important;
+
+                    &:hover {
+                        background-color: #242731 !important;
+                        color: #ffffff !important;
+                    }
+
+                    &.selected {
+                        background-color: #242731 !important;
+                        color: #2dd4bf !important;
+                        box-shadow: inset 3px 0 0 #2dd4bf !important;
+                    }
+                }
+            }
+
+            .settings {
+                background-color: #1b1d24 !important;
+                color: #e5e7eb !important;
+
+                h2,
+                .o_settings_container_title {
+                    background-color: #2c303d !important;
+                    color: #f3f4f6 !important;
+                    border-color: #383e4f !important;
+                }
+
+                .o_setting_box {
+                    color: #e5e7eb !important;
+
+                    .o_form_label {
+                        color: #f3f4f6 !important;
+                    }
+
+                    .text-muted {
+                        color: #9ca3af !important;
+                    }
+                }
+            }
+        }
+    }
+
+    // --------------------------------------------------------------------------
+    // 7. Dynamic Financial Reports (Profit & Loss, Balance Sheet, Ledger, etc.)
+    // --------------------------------------------------------------------------
+    .o_kit_dynamic_report,
+    .o_kit_bank_rec {
+        background-color: #1b1d24 !important;
+        color: #e5e7eb !important;
+
+        .o_kit_dr_export {
+            background-color: #8f5c82 !important;
+            border-color: #8f5c82 !important;
+            color: #ffffff !important;
+        }
+
+        .o_kit_dr_chip {
+            background-color: #2b2f3c !important;
+            color: #d1d5db !important;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35) !important;
+            border: 1px solid #3a4052 !important;
+
+            &:hover {
+                background-color: #363c4d !important;
+                color: #ffffff !important;
+            }
+        }
+
+        .o_kit_dr_chip_value {
+            color: #2dd4bf !important;
+        }
+
+        .o_kit_dr_paper,
+        .o_kit_dr_sheet,
+        .o_kit_dr_body,
+        .card,
+        .bg-white,
+        .bg-view {
+            background-color: #242731 !important;
+            border-color: #343948 !important;
+            color: #e5e7eb !important;
+        }
+
+        table,
+        thead,
+        th,
+        tr,
+        td {
+            background-color: #242731 !important;
+            color: #e5e7eb !important;
+            border-color: #323746 !important;
+        }
+
+        tr:hover td {
+            background-color: #2d3240 !important;
+        }
+
+        .o_kit_dr_section,
+        .o_kit_dr_header_row,
+        .table-light,
+        .bg-light,
+        .bg-100,
+        .bg-200 {
+            background-color: #2c303d !important;
+            color: #f3f4f6 !important;
+        }
+
+        // Full Bank Reconciliation Screen (.o_kit_bank_rec)
+        .o_kit_rec_body,
+        .o_kit_rec_list,
+        .o_kit_rec_group {
+            background-color: #1b1d24 !important;
+            color: #e5e7eb !important;
+        }
+
+        .o_kit_rec_group_head {
+            color: #f3f4f6 !important;
+
+            .text-muted {
+                color: #9ca3af !important;
+            }
+
+            .badge {
+                background-color: #2e3240 !important;
+                color: #f3f4f6 !important;
+            }
+        }
+
+        .o_kit_rec_card,
+        .o_kit_rec_table {
+            background-color: #242731 !important;
+            border: 1px solid #343948 !important;
+            color: #e5e7eb !important;
+
+            &:hover {
+                border-color: #4b5268 !important;
+                background-color: #282c38 !important;
+            }
+
+            &.o_kit_rec_selected {
+                border-color: #2dd4bf !important;
+                box-shadow: 0 0 0 0.15rem rgba(45, 212, 191, 0.22) !important;
+            }
+
+            .fw-bold,
+            .fw-semibold,
+            strong {
+                color: #f3f4f6 !important;
+            }
+
+            .text-muted {
+                color: #9ca3af !important;
+            }
+        }
+
+        .o_kit_rec_drawer {
+            background-color: #242731 !important;
+            border: 1px solid #383e4f !important;
+            border-bottom: 0 !important;
+            color: #e5e7eb !important;
+            box-shadow: 0 -0.5rem 1.5rem rgba(0, 0, 0, 0.45) !important;
+        }
+
+        .o_kit_rec_drawer_head,
+        .o_kit_rec_drawer_done,
+        .o_kit_rec_pane {
+            background-color: #242731 !important;
+            border-color: #343948 !important;
+            color: #e5e7eb !important;
+
+            .badge,
+            .rounded-pill {
+                background-color: #2c303d !important;
+                border: 1px solid #3f4556 !important;
+                color: #e5e7eb !important;
+            }
+
+            .text-muted,
+            small {
+                color: #9ca3af !important;
+            }
+
+            .btn-link {
+                color: #2dd4bf !important;
+                background-color: transparent !important;
+
+                &:hover {
+                    color: #5eead4 !important;
+                }
+            }
+
+            .o_kit_rec_partner,
+            .o_kit_rec_partner * {
+                color: #e5e7eb !important;
+            }
+
+            .btn-close,
+            button[aria-label="Close"] {
+                color: #e5e7eb !important;
+                background-color: transparent !important;
+                border-color: transparent !important;
+            }
+        }
+
+        .o_kit_rec_side {
+            background-color: #1f222b !important;
+            border-color: #343948 !important;
+            color: #e5e7eb !important;
+
+            .text-muted,
+            small {
+                color: #9ca3af !important;
+            }
+
+            .btn-link {
+                color: #2dd4bf !important;
+                background-color: transparent !important;
+
+                &:hover {
+                    color: #5eead4 !important;
+                }
+            }
+
+            .form-check-label,
+            label,
+            span,
+            div {
+                color: #e5e7eb;
+            }
+        }
+
+        .o_kit_rec_preview {
+            background-color: #242731 !important;
+            border-color: #343948 !important;
+            color: #e5e7eb !important;
+        }
+
+        .o_kit_rec_item {
+            border-bottom: 1px solid #323746 !important;
+            color: #e5e7eb !important;
+
+            &:hover {
+                background-color: #2c303d !important;
+            }
+
+            &.o_kit_rec_item_on {
+                background-color: rgba(45, 212, 191, 0.12) !important;
+            }
+        }
+
+        .o_kit_rec_account_grid > label,
+        label {
+            color: #cbd5e1 !important;
+        }
+
+        .nav-tabs {
+            background-color: transparent !important;
+            border-bottom: 1px solid #343948 !important;
+
+            .nav-link {
+                color: #9ca3af !important;
+                background-color: transparent !important;
+                border-color: transparent !important;
+
+                &:hover {
+                    color: #e5e7eb !important;
+                }
+
+                &.active {
+                    color: #f3f4f6 !important;
+                    background-color: #2c303d !important;
+                    border-color: #343948 #343948 #2c303d !important;
+                }
+            }
+        }
+
+        .o_kit_rec_open_title {
+            color: #f3f4f6 !important;
+            border-bottom-color: #343948 !important;
+        }
+    }
+
+    // --------------------------------------------------------------------------
+    // 8. Inputs, Selects, Dropdowns, Modals & Popovers
+    // --------------------------------------------------------------------------
+    input:not([type="checkbox"]):not([type="radio"]),
+    textarea,
+    select,
+    .o_input,
+    .form-control,
+    .form-select {
+        background-color: #1f222b !important;
+        color: #f3f4f6 !important;
+        border-color: #3a4052 !important;
+
+        &:focus {
+            border-color: #2dd4bf !important;
+            box-shadow: none !important;
+        }
+
+        &::placeholder {
+            color: #6b7280 !important;
+        }
+    }
+
+    .dropdown-menu,
+    .o-dropdown--menu,
+    .popover {
+        background-color: #242731 !important;
+        border: 1px solid #3a4052 !important;
+        color: #e5e7eb !important;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45) !important;
+
+        .dropdown-item {
+            color: #e5e7eb !important;
+
+            &:hover,
+            &:focus,
+            &.focus,
+            &.active {
+                background-color: #323746 !important;
+                color: #ffffff !important;
+            }
+        }
+
+        .dropdown-header {
+            color: #9ca3af !important;
+        }
+
+        .dropdown-divider {
+            border-top-color: #343948 !important;
+        }
+    }
+
+    .modal-content {
+        background-color: #242731 !important;
+        border: 1px solid #3a4052 !important;
+        color: #e5e7eb !important;
+
+        .modal-header,
+        .modal-footer {
+            border-color: #343948 !important;
+            background-color: #1f222b !important;
+            color: #f3f4f6 !important;
+        }
+
+        .modal-title {
+            color: #f3f4f6 !important;
+        }
+
+        .modal-body,
+        .o_form_view,
+        .o_form_nosheet,
+        .o_form_renderer,
+        .o_form_sheet_bg {
+            background-color: #242731 !important;
+            color: #e5e7eb !important;
+        }
+
+        .form-check-label,
+        .o_form_label,
+        label {
+            color: #e5e7eb !important;
+        }
+
+        .btn-close {
+            filter: invert(1) grayscale(100%) brightness(200%);
+        }
+    }
+
+    // --------------------------------------------------------------------------
+    // 9. Discuss, Messaging Menu, Activity Menu & Chat Windows
+    // --------------------------------------------------------------------------
+    .o-mail-MessagingMenu-container,
+    .o-mail-MessagingMenu,
+    .o-mail-MessagingMenu-dropdownMenu,
+    .o-mail-ActivityMenu,
+    .o-mail-ChatWindow,
+    .o-mail-Discuss {
+        background-color: #242731 !important;
+        color: #e5e7eb !important;
+        border-color: #3a4052 !important;
+
+        .o-mail-MessagingMenu-navbar,
+        .o-mail-DiscussSidebar {
+            background-color: #1f222b !important;
+            border-color: #343948 !important;
+            color: #cbd5e1 !important;
+        }
+
+        .o-mail-MessagingMenu-tab {
+            color: #cbd5e1 !important;
+            background: transparent !important;
+
+            .o-mail-MessagingMenu-tabIcon {
+                background-color: transparent !important;
+                color: #cbd5e1 !important;
+            }
+
+            &:hover .o-mail-MessagingMenu-tabIcon {
+                background-color: rgba(255, 255, 255, 0.08) !important;
+                color: #ffffff !important;
+            }
+
+            &.o-active,
+            &[aria-selected="true"] {
+                color: #2dd4bf !important;
+
+                .o-mail-MessagingMenu-tabIcon {
+                    background-color: rgba(45, 212, 191, 0.18) !important;
+                    color: #2dd4bf !important;
+                }
+            }
+        }
+
+        .o-mail-MessagingMenu-tabContent,
+        .o-mail-MessagingMenu-searchContainer,
+        .o-mail-MessagingMenu-searchRow,
+        .o-mail-MessagingMenu-filters {
+            background-color: #242731 !important;
+            color: #e5e7eb !important;
+        }
+
+        .o-mail-MessagingMenu-filter {
+            background-color: #262a36 !important;
+            border: 1px solid #3f4556 !important;
+            color: #cbd5e1 !important;
+
+            &:hover {
+                background-color: #303545 !important;
+                color: #ffffff !important;
+            }
+
+            &.o-active,
+            &.active,
+            &[aria-pressed="true"] {
+                background-color: rgba(45, 212, 191, 0.14) !important;
+                border-color: #2dd4bf !important;
+                color: #2dd4bf !important;
+            }
+        }
+
+        .o-mail-NotificationItem,
+        .o-mail-MessagingMenuItem,
+        .o-mail-ActivityGroup {
+            background-color: transparent !important;
+            border-color: transparent !important;
+            color: #e5e7eb !important;
+
+            &:hover {
+                background-color: #2d3240 !important;
+            }
+
+            .o-mail-NotificationItem-name,
+            .fw-bold,
+            .fw-bolder {
+                color: #f3f4f6 !important;
+            }
+
+            .o-mail-NotificationItem-text,
+            .o-mail-NotificationItem-date,
+            .text-muted {
+                color: #9ca3af !important;
+            }
+        }
+
+        // Push notification prompt banner ("Turn on notifications")
+        .o-mail-NotificationItem.bg-info,
+        .bg-info-subtle,
+        .alert-info {
+            background-color: #313a49 !important;
+            border: 1px solid #435066 !important;
+            color: #e5e7eb !important;
+        }
+
+        .o-mail-ChatWindow-header {
+            background-color: #1f222b !important;
+            border-bottom: 1px solid #343948 !important;
+            color: #f3f4f6 !important;
+        }
+
+        .o-mail-Thread,
+        .o-mail-Discuss-content {
+            background-color: #242731 !important;
+            color: #e5e7eb !important;
+        }
+    }
+
+    // Notification Toasts ("Missing required fields", warnings, info, success)
+    .o_notification_manager,
+    .o-main-components-container {
+        .o_notification,
+        .toast {
+            background-color: #262936 !important;
+            border: 1px solid #3f4556 !important;
+            color: #f3f4f6 !important;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5) !important;
+
+            .o_notification_body,
+            .o_notification_title,
+            .o_notification_content,
+            .toast-body {
+                background-color: transparent !important;
+                color: #f3f4f6 !important;
+            }
+
+            .o_notification_close,
+            .btn-close {
+                color: #9ca3af !important;
+                opacity: 0.85 !important;
+
+                &:hover {
+                    color: #ffffff !important;
+                    opacity: 1 !important;
+                }
+            }
+        }
+    }
+
+    // Utility background overrides inside backend views
+    .bg-white,
+    .bg-view,
+    .bg-light,
+    .bg-100,
+    .bg-200 {
+        background-color: #242731 !important;
+        color: #e5e7eb !important;
+    }
+
+    .text-dark,
+    .text-black,
+    .text-900 {
+        color: #f3f4f6 !important;
+    }
+
+    .border,
+    .border-top,
+    .border-bottom,
+    .border-start,
+    .border-end {
+        border-color: #343948 !important;
+    }
+}

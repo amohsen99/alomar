@@ -46,6 +46,35 @@ class AccountJournal(models.Model):
                 'entries_to_review_count': to_review.get(journal, 0),
             })
 
+    def open_action(self):
+        """Open Enterprise-style Bank Matching (Kanban + inline-editable List)
+        directly instead of the legacy Bank Statements list."""
+        self.ensure_one()
+        if not self.env.context.get('action_name') and self.type in ('bank', 'cash', 'credit'):
+            kanban_view = self.env.ref('base_accounting_kit.account_bank_statement_line_view_kanban')
+            list_view = self.env.ref('base_accounting_kit.account_bank_statement_line_view_tree')
+            form_view = self.env.ref('base_accounting_kit.account_bank_statement_line_view_form')
+            search_view = self.env.ref('base_accounting_kit.account_bank_statement_line_view_search')
+            return {
+                'type': 'ir.actions.act_window',
+                'name': self.name,
+                'res_model': 'account.bank.statement.line',
+                'view_mode': 'kanban,list,form',
+                'views': [
+                    (kanban_view.id, 'kanban'),
+                    (list_view.id, 'list'),
+                    (form_view.id, 'form'),
+                ],
+                'search_view_id': [search_view.id, 'search'],
+                'domain': [('journal_id', '=', self.id)],
+                'context': {
+                    **self.env.context,
+                    'default_journal_id': self.id,
+                    'journal_types': [self.type],
+                },
+            }
+        return super().open_action()
+
     def action_open_last_statement(self):
         self.ensure_one()
         return {'type': 'ir.actions.act_window', 'res_model': 'account.bank.statement',
