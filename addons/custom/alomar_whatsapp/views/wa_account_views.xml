@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="wa_account_view_list" model="ir.ui.view">
+        <field name="name">alomar.wa.account.list</field>
+        <field name="model">alomar.wa.account</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="provider"/>
+                <field name="phone"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'connected'"
+                       decoration-danger="state == 'error'"
+                       decoration-warning="state == 'draft'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="wa_account_view_form" model="ir.ui.view">
+        <field name="name">alomar.wa.account.form</field>
+        <field name="model">alomar.wa.account</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_connect_qr" type="object" string="Link with QR Code" class="btn-primary"
+                            invisible="provider != 'baileys' or not id"/>
+                    <button name="action_check_connection" type="object" string="Check Connection"
+                            invisible="not id" class="btn-secondary"/>
+                    <button name="action_sync_templates" type="object" string="Sync Meta Templates"
+                            invisible="provider in ('baileys', 'click_to_chat') or not id"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,connected"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_conversations" type="object" class="oe_stat_button" icon="fa-comments">
+                            <field name="conversation_count" widget="statinfo" string="Conversations"/>
+                        </button>
+                        <button name="action_view_templates" type="object" class="oe_stat_button" icon="fa-file-text-o">
+                            <field name="template_count" widget="statinfo" string="Templates"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Sales WhatsApp"/></h1>
+                    </div>
+                    <div class="alert alert-danger" role="alert" invisible="state != 'error'">
+                        <field name="state_message" readonly="1"/>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="provider" widget="radio"/>
+                            <field name="phone" readonly="provider != 'click_to_chat'"/>
+                            <field name="profile_name" readonly="1" invisible="provider == 'click_to_chat'"/>
+                        </group>
+                        <group>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="default_country_id"/>
+                            <field name="user_id"/>
+                            <field name="post_to_chatter"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                    </group>
+
+                    <div class="alert alert-success" role="status" invisible="provider != 'click_to_chat'">
+                        <b>Click-to-Chat Mode:</b> Works immediately with zero server setup. Messages open WhatsApp Web in a new tab and are logged in Odoo Inbox &amp; Chatter.
+                    </div>
+                    <div class="alert alert-info" role="status" invisible="provider != 'baileys'">
+                        <b>QR Code Gateway (24/7):</b> Scan a QR code via the included Docker gateway (folder <code>service/</code>). Sends PDFs &amp; media directly from Odoo and receives replies in real-time without a Meta account.
+                    </div>
+                    <div class="alert alert-info" role="status" invisible="provider not in ('cloud', 'coexistence')">
+                        <b>Meta Official Cloud API:</b> Connects directly to Meta Graph API. Outside the 24-hour window, Meta requires an approved template.
+                    </div>
+
+                    <notebook invisible="provider == 'click_to_chat'">
+                        <page string="Connection Settings" name="connection">
+                            <group invisible="provider != 'baileys'">
+                                <field name="gateway_url" placeholder="http://alomar-wa-gateway:3000" required="provider == 'baileys'"/>
+                                <field name="gateway_key" password="True" required="provider == 'baileys'"/>
+                            </group>
+                            <group invisible="provider == 'baileys'">
+                                <group>
+                                    <field name="wa_phone_number_id" required="provider in ('cloud', 'coexistence')"/>
+                                    <field name="wa_business_account_id"/>
+                                    <field name="graph_version"/>
+                                </group>
+                                <group>
+                                    <field name="wa_access_token" password="True" required="provider in ('cloud', 'coexistence')"/>
+                                    <field name="wa_app_secret" password="True"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Incoming Webhook" name="webhook">
+                            <group>
+                                <field name="callback_base_url" placeholder="http://web:8069 (Docker) or https://erp.example.com (Meta)"/>
+                                <field name="webhook_url" widget="CopyClipboardChar" readonly="1"/>
+                                <field name="wa_verify_token" widget="CopyClipboardChar" invisible="provider == 'baileys'"/>
+                            </group>
+                            <div class="text-muted" invisible="provider != 'baileys'">
+                                Odoo automatically registers this Webhook URL with the gateway when you link the QR code.
+                                For Docker Compose on the same network, set <b>Odoo Callback URL</b> to <code>http://web:8069</code>.
+                            </div>
+                            <div class="text-muted" invisible="provider == 'baileys'">
+                                Paste the Webhook URL and Verify Token into Meta App &gt; WhatsApp &gt; Configuration &gt; Webhook,
+                                and subscribe to <code>messages</code> (plus <code>smb_message_echoes</code> for Coexistence).
+                            </div>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_wa_account" model="ir.actions.act_window">
+        <field name="name">WhatsApp Accounts</field>
+        <field name="res_model">alomar.wa.account</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'active_test': False}</field>
+    </record>
+
+    <record id="action_wa_connect" model="ir.actions.client">
+        <field name="name">Link WhatsApp QR</field>
+        <field name="tag">alomar_whatsapp.connect</field>
+    </record>
+</odoo>

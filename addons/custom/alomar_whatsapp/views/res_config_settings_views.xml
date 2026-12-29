@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_alomar_wa" model="ir.ui.view">
+        <field name="name">res.config.settings.form.alomar.whatsapp</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app string="Alomar WhatsApp" name="alomar_whatsapp" groups="alomar_whatsapp.group_wa_manager">
+                    <block title="Documents Action Menu">
+                        <setting string="Show 'Send WhatsApp' on Documents"
+                                 help="Adds 'Send WhatsApp' to the Action gear menu of the selected models (Contacts, Invoices, Orders, etc.).">
+                            <field name="alomar_wa_binding_model_ids" widget="many2many_tags"/>
+                        </setting>
+                    </block>
+                    <block title="QR Code Gateway Defaults (Docker / Baileys)">
+                        <setting string="Default Gateway URL" help="Internal Docker URL, e.g. http://alomar-wa-gateway:3000">
+                            <field name="alomar_wa_gateway_url"/>
+                        </setting>
+                        <setting string="Default Gateway API Key" help="Must match WA_API_KEY in the gateway container.">
+                            <field name="alomar_wa_gateway_key" password="True"/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_wa_settings" model="ir.actions.act_window">
+        <field name="name">WhatsApp Settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="context">{'module': 'alomar_whatsapp', 'bin_size': False}</field>
+    </record>
+</odoo>

@@ -1,0 +1,16 @@
+# Add this service block to /opt/alomar/docker-compose.yml under `services:`
+# and add `wa_sessions:` under top-level `volumes:`.
+# Do NOT publish port 3000 to the host; Odoo reaches it internally via http://alomar-wa-gateway:3000
+
+  wa_gateway:
+    build: ./addons/custom/alomar_whatsapp/service
+    container_name: ${COMPOSE_PROJECT_NAME:-alomar}-wa-gateway
+    restart: unless-stopped
+    environment:
+      WA_API_KEY: ${WA_API_KEY:-alomar_change_this_secret_key_32chars}
+      WA_SEND_DELAY_MS: 1500
+      # WA_INCOMING: "off"
+    volumes:
+      - wa_sessions:/data/sessions
+    networks:
+      - internal_net

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_server_action_form_alomar_wa" model="ir.ui.view">
+        <field name="name">ir.actions.server.form.alomar.whatsapp</field>
+        <field name="model">ir.actions.server</field>
+        <field name="inherit_id" ref="base.view_server_action_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//t[@name='action_content']//notebook" position="before">
+                <group invisible="state != 'alomar_whatsapp'">
+                    <group>
+                        <field name="alomar_wa_template_id"
+                               required="state == 'alomar_whatsapp'"
+                               placeholder="Select WhatsApp template..."/>
+                        <field name="alomar_wa_account_id"
+                               placeholder="Default connected server account"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

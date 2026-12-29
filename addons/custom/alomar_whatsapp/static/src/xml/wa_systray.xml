@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="alomar_whatsapp.Systray">
+        <Dropdown t-if="this.state.enabled" position="'bottom-end'">
+            <button type="button" class="o_nav_entry o_alomar_wa_systray_btn" title="Alomar WhatsApp">
+                <i class="fa fa-whatsapp fa-lg text-success" role="img" aria-label="WhatsApp"/>
+                <span t-if="this.state.unreadCount &gt; 0" class="o_alomar_wa_systray_badge" t-out="this.state.unreadCount"/>
+            </button>
+            <t t-set-slot="content">
+                <div class="p-3" style="min-width: 280px;">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="fw-bold"><i class="fa fa-whatsapp text-success me-1"/>Alomar WhatsApp</span>
+                        <span t-if="this.state.unreadCount &gt; 0" class="badge rounded-pill text-bg-success">
+                            <t t-out="this.state.unreadCount"/> unread
+                        </span>
+                    </div>
+
+                    <div class="d-flex gap-2 mb-3">
+                        <button type="button" class="btn btn-sm btn-success flex-fill" t-on-click="() => this.openInbox()">
+                            <i class="fa fa-comments me-1"/>Live Inbox
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-success flex-fill" t-on-click="() => this.openComposer()">
+                            <i class="fa fa-pencil me-1"/>New Message
+                        </button>
+                    </div>
+
+                    <div t-if="this.state.accounts.length" class="border-top pt-2">
+                        <div class="small text-muted mb-1">Accounts</div>
+                        <div t-foreach="this.state.accounts" t-as="acc" t-key="acc.id"
+                             class="d-flex align-items-center justify-content-between small py-1">
+                            <span class="text-truncate me-2">
+                                <span t-attf-class="o_alomar_wa_dot {{ acc.state }} me-1"/>
+                                <t t-out="acc.name"/>
+                            </span>
+                            <span class="text-muted text-nowrap" t-out="acc.phone || acc.provider"/>
+                        </div>
+                    </div>
+
+                    <div class="border-top pt-2 mt-2 text-end">
+                        <button type="button" class="btn btn-sm btn-link p-0" t-on-click="() => this.openAccounts()">
+                            Manage Accounts
+                        </button>
+                    </div>
+                </div>
+            </t>
+        </Dropdown>
+    </t>
+</templates>

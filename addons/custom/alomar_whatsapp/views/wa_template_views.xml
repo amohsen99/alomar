@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="wa_template_view_list" model="ir.ui.view">
+        <field name="name">alomar.wa.template.list</field>
+        <field name="model">alomar.wa.template</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="source" widget="badge" decoration-info="source == 'odoo'" decoration-primary="source == 'meta'"/>
+                <field name="model_id" optional="show"/>
+                <field name="report_id" optional="show"/>
+                <field name="language"/>
+                <field name="account_id" optional="hide"/>
+                <field name="status" widget="badge"
+                       decoration-success="status == 'approved'"
+                       decoration-warning="status == 'pending'"
+                       decoration-danger="status == 'rejected'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="wa_template_view_form" model="ir.ui.view">
+        <field name="name">alomar.wa.template.form</field>
+        <field name="model">alomar.wa.template</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_create_sidebar_action" type="object" string="Add to Action Menu"
+                            class="btn-primary" invisible="source != 'odoo' or not model_id or sidebar_action_id"/>
+                    <button name="action_unlink_sidebar_action" type="object" string="Remove Action Menu"
+                            class="btn-secondary" invisible="not sidebar_action_id"/>
+                    <field name="status" widget="statusbar" statusbar_visible="pending,approved" invisible="source != 'meta'"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Send Invoice PDF"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="source" widget="radio"/>
+                            <field name="model_id" invisible="source != 'odoo'"/>
+                            <field name="report_id" invisible="source != 'odoo' or not model_id"/>
+                            <field name="include_portal_link" invisible="source != 'odoo'"/>
+                            <field name="sidebar_action_id" invisible="1"/>
+                            <field name="model" invisible="1"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="language"/>
+                            <field name="account_id" required="source == 'meta'"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="category" invisible="source != 'meta'"/>
+                            <field name="header_type" invisible="source != 'meta'"/>
+                            <field name="variable_count" invisible="source != 'meta'"/>
+                        </group>
+                    </group>
+                    <group string="Message Content &amp; Live Preview">
+                        <group>
+                            <field name="body_text" nolabel="1" colspan="2"
+                                   placeholder="Hello *{{ object.partner_id.name }}*, your document {{ object.name }} is ready."/>
+                        </group>
+                        <group>
+                            <field name="preview_html" nolabel="1" colspan="2" readonly="1"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_wa_template" model="ir.actions.act_window">
+        <field name="name">WhatsApp Templates</field>
+        <field name="res_model">alomar.wa.template</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

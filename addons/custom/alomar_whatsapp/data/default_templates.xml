@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="wa_template_greeting_ar" model="alomar.wa.template">
+        <field name="name">ترحيب بالعميل (Greeting)</field>
+        <field name="source">odoo</field>
+        <field name="language">ar</field>
+        <field name="model_id" ref="base.model_res_partner"/>
+        <field name="body_text">السلام عليكم أستاذ *{{ object.name }}*،
+يسعدنا تواصلكم معنا. كيف يمكننا مساعدتكم اليوم؟</field>
+    </record>
+
+    <record id="wa_template_followup_ar" model="alomar.wa.template">
+        <field name="name">متابعة طلب / استفسار (Follow-up)</field>
+        <field name="source">odoo</field>
+        <field name="language">ar</field>
+        <field name="model_id" ref="base.model_res_partner"/>
+        <field name="body_text">مرحباً أستاذ *{{ object.name }}*،
+نتابع معكم بخصوص طلبكم الأخير. في حال وجود أي استفسار لا تترددوا في الرد على هذه الرسالة.</field>
+    </record>
+
+    <record id="wa_template_payment_reminder_ar" model="alomar.wa.template">
+        <field name="name">تذكير بسداد مستحقات (Payment Reminder)</field>
+        <field name="source">odoo</field>
+        <field name="language">ar</field>
+        <field name="model_id" ref="base.model_res_partner"/>
+        <field name="body_text">السلام عليكم أستاذ *{{ object.name }}*،
+نود تذكيركم بلطف بمراجعة الحساب المستحق لديكم، ويرجى موافاتنا بإيصال التحويل بعد السداد.
+شكراً لتعاونكم الدائم.</field>
+    </record>
+
+    <record id="wa_template_crm_new_lead_ar" model="alomar.wa.template">
+        <field name="name">CRM - ترحيب بعميل محتمل جديد (New Lead)</field>
+        <field name="source">odoo</field>
+        <field name="language">ar</field>
+        <field name="model_id" ref="crm.model_crm_lead"/>
+        <field name="body_text">السلام عليكم أستاذ *{{ object.contact_name or object.partner_id.name or object.name }}*،
+شكراً لتواصلكم معنا بخصوص *{{ object.name }}*. سيتواصل معكم فريقنا في أقرب وقت لتقديم كافة التفاصيل.</field>
+    </record>
+
+    <record id="wa_template_crm_proposal_ar" model="alomar.wa.template">
+        <field name="name">CRM - متابعة عرض السعر (Stage Follow-up)</field>
+        <field name="source">odoo</field>
+        <field name="language">ar</field>
+        <field name="model_id" ref="crm.model_crm_lead"/>
+        <field name="body_text">مرحباً أستاذ *{{ object.contact_name or object.partner_id.name or object.name }}*،
+نتابع معكم بخصوص *{{ object.name }}* (المرحلة الحالية: {{ object.stage_id.name }}). يسعدنا الرد على أي استفسار لديكم!</field>
+    </record>
+</odoo>

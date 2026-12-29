@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- CRM Stage Form: Auto-send WhatsApp settings + Direct Stage Campaign button -->
+    <record id="crm_stage_view_form_alomar_wa" model="ir.ui.view">
+        <field name="name">crm.stage.form.alomar.whatsapp</field>
+        <field name="model">crm.stage</field>
+        <field name="inherit_id" ref="crm.crm_stage_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <header>
+                    <button name="action_open_wa_stage_campaign"
+                            type="object"
+                            string="Send WhatsApp to Leads in Stage"
+                            class="btn-primary"
+                            groups="alomar_whatsapp.group_wa_user"
+                            invisible="not id"/>
+                </header>
+            </xpath>
+            <xpath expr="//field[@name='requirements']" position="after">
+                <separator string="WhatsApp Automation" groups="alomar_whatsapp.group_wa_manager"/>
+                <group groups="alomar_whatsapp.group_wa_manager">
+                    <group>
+                        <field name="wa_auto_send"/>
+                        <field name="wa_template_id"
+                               invisible="not wa_auto_send"
+                               required="wa_auto_send"
+                               options="{'no_create': True}"/>
+                    </group>
+                    <group>
+                        <field name="wa_account_id"
+                               invisible="not wa_auto_send"
+                               options="{'no_create': True}"
+                               placeholder="Default connected server account"/>
+                        <field name="wa_send_once" invisible="not wa_auto_send"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- CRM Stage List: Show auto-send indicator -->
+    <record id="crm_stage_view_list_alomar_wa" model="ir.ui.view">
+        <field name="name">crm.stage.list.alomar.whatsapp</field>
+        <field name="model">crm.stage</field>
+        <field name="inherit_id" ref="crm.crm_stage_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='team_ids']" position="after">
+                <field name="wa_auto_send" string="WA Auto-Send" optional="show"/>
+                <field name="wa_template_id" string="WA Template" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- CRM Lead / Opportunity Form: Direct Send WhatsApp + Message Counter smart buttons -->
+    <record id="crm_lead_view_form_alomar_wa" model="ir.ui.view">
+        <field name="name">crm.lead.form.alomar.whatsapp</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_alomar_wa_send"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-whatsapp"
+                        groups="alomar_whatsapp.group_wa_user"
+                        string="Send WhatsApp"/>
+                <button name="action_alomar_wa_messages"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-comments"
+                        groups="alomar_whatsapp.group_wa_user"
+                        invisible="not alomar_wa_message_count">
+                    <field name="alomar_wa_message_count" widget="statinfo" string="WA Messages"/>
+                </button>
+            </div>
+        </field>
+    </record>
+</odoo>

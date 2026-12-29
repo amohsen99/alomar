@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="alomar_whatsapp.Connect">
+        <div class="container py-5" style="max-width: 540px;">
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0 text-white"><i class="fa fa-whatsapp me-2"/>Link WhatsApp — <t t-out="this.state.account"/></h5>
+                    <button type="button" class="btn btn-sm btn-outline-light" t-on-click="() => this.openAccount()">Back</button>
+                </div>
+                <div class="card-body text-center py-4">
+                    <t t-if="this.state.status === 'connected'">
+                        <div class="text-success mb-3"><i class="fa fa-check-circle fa-4x"/></div>
+                        <h4>Connected!</h4>
+                        <p class="text-muted mb-3">
+                            <b t-out="this.state.name || ''"/> <span t-out="this.state.phone || ''"/>
+                        </p>
+                        <div class="d-flex justify-content-center gap-2">
+                            <button type="button" class="btn btn-success" t-on-click="() => this.openInbox()">Open Live Inbox</button>
+                            <button type="button" class="btn btn-outline-danger" t-att-disabled="this.state.busy" t-on-click="() => this.logout()">
+                                Disconnect
+                            </button>
+                        </div>
+                    </t>
+
+                    <t t-elif="this.state.status === 'qr' and this.state.qr">
+                        <p class="mb-3">Open WhatsApp on your phone → <b>Linked Devices</b> → <b>Link a Device</b> and scan:</p>
+                        <img t-att-src="this.state.qr" alt="WhatsApp QR Code" class="img-thumbnail mb-3" style="width: 280px; height: 280px;"/>
+                        <div class="text-muted small">QR code refreshes automatically every few seconds.</div>
+                    </t>
+
+                    <t t-elif="this.state.status === 'unreachable'">
+                        <div class="alert alert-danger text-start">
+                            <b>Gateway Unreachable:</b>
+                            <div class="mt-1" t-out="this.state.error || 'Ensure the alomar-wa-gateway Docker container is running on the same network.'"/>
+                        </div>
+                    </t>
+
+                    <t t-else="">
+                        <div class="spinner-border text-success mb-3" role="status"/>
+                        <div class="text-muted">Connecting to WhatsApp gateway (<t t-out="this.state.status"/>)...</div>
+                    </t>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>

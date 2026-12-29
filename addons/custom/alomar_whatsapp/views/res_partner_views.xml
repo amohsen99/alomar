@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_partner_view_form_alomar_wa" model="ir.ui.view">
+        <field name="name">res.partner.form.alomar.whatsapp</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_alomar_wa_send" type="object" class="oe_stat_button" icon="fa-whatsapp"
+                        groups="alomar_whatsapp.group_wa_user" string="Send WhatsApp"/>
+                <button name="action_alomar_wa_conversations" type="object" class="oe_stat_button" icon="fa-comments"
+                        groups="alomar_whatsapp.group_wa_user" invisible="not alomar_wa_conversation_count">
+                    <field name="alomar_wa_conversation_count" widget="statinfo" string="WA Chats"/>
+                </button>
+            </div>
+        </field>
+    </record>
+</odoo>

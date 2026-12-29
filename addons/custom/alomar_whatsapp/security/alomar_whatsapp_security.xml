@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_alomar_whatsapp" model="ir.module.category">
+        <field name="name">Alomar WhatsApp</field>
+        <field name="sequence">40</field>
+    </record>
+
+    <record id="res_groups_privilege_alomar_wa" model="res.groups.privilege">
+        <field name="name">WhatsApp</field>
+        <field name="category_id" ref="module_category_alomar_whatsapp"/>
+    </record>
+
+    <record id="group_wa_user" model="res.groups">
+        <field name="name">User</field>
+        <field name="privilege_id" ref="res_groups_privilege_alomar_wa"/>
+        <field name="implied_ids" eval="[Command.link(ref('base.group_user'))]"/>
+        <field name="comment">Answers assigned or unassigned WhatsApp conversations and sends WhatsApp messages from Odoo documents.</field>
+    </record>
+
+    <record id="group_wa_manager" model="res.groups">
+        <field name="name">Manager</field>
+        <field name="privilege_id" ref="res_groups_privilege_alomar_wa"/>
+        <field name="implied_ids" eval="[Command.link(ref('group_wa_user'))]"/>
+        <field name="user_ids" eval="[Command.link(ref('base.user_root')), Command.link(ref('base.user_admin'))]"/>
+        <field name="comment">Sees all conversations and manages WhatsApp accounts, gateways, and templates.</field>
+    </record>
+</odoo>

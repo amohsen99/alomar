@@ -1,0 +1,308 @@
+// =============================================================================
+// Alomar WhatsApp Hub — Real-Time 2-Pane Inbox, Template Preview & Systray
+// =============================================================================
+
+.o_alomar_wa_inbox {
+    display: flex;
+    height: calc(100vh - 46px);
+    background: #f0f2f5;
+    overflow: hidden;
+    font-size: 0.92rem;
+}
+
+// Left Sidebar (Conversations List)
+.o_alomar_wa_sidebar {
+    width: 340px;
+    min-width: 280px;
+    max-width: 380px;
+    background: #ffffff;
+    border-inline-end: 1px solid #d9dee3;
+    display: flex;
+    flex-direction: column;
+}
+
+.o_alomar_wa_sidebar_header {
+    padding: 12px 14px;
+    background: #075e54;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+
+    h5 {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 600;
+        color: #ffffff;
+    }
+}
+
+.o_alomar_wa_search_bar {
+    padding: 8px 10px;
+    background: #f8f9fa;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.o_alomar_wa_filter_tabs {
+    display: flex;
+    gap: 4px;
+    padding: 6px 10px;
+    background: #f8f9fa;
+    border-bottom: 1px solid #e9ecef;
+    overflow-x: auto;
+
+    .btn {
+        font-size: 0.78rem;
+        padding: 2px 8px;
+        border-radius: 12px;
+        white-space: nowrap;
+    }
+}
+
+.o_alomar_wa_conv_list {
+    flex: 1;
+    overflow-y: auto;
+}
+
+.o_alomar_wa_conv_item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border-bottom: 1px solid #f1f3f5;
+    cursor: pointer;
+    transition: background 0.12s ease;
+
+    &:hover {
+        background: #f5f6f6;
+    }
+
+    &.active {
+        background: #e9f5f0;
+        border-inline-start: 3px solid #25d366;
+    }
+}
+
+.o_alomar_wa_avatar {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    border-radius: 50%;
+    background: #128c7e;
+    color: #ffffff;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.95rem;
+}
+
+.o_alomar_wa_conv_body {
+    flex: 1;
+    min-width: 0;
+}
+
+// Right Pane (Chat Area)
+.o_alomar_wa_chat {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: #efeae2;
+    min-width: 0;
+}
+
+.o_alomar_wa_chat_header {
+    padding: 10px 16px;
+    background: #f0f2f5;
+    border-bottom: 1px solid #d9dee3;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.o_alomar_wa_messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.o_alomar_wa_thread {
+    background: #efeae2;
+    border-radius: 8px;
+    padding: 14px;
+    max-height: 460px;
+    overflow-y: auto;
+}
+
+.o_alomar_wa_row {
+    display: flex;
+    margin-bottom: 4px;
+
+    &.in {
+        justify-content: flex-start;
+    }
+
+    &.out {
+        justify-content: flex-end;
+    }
+}
+
+.o_alomar_wa_bubble {
+    max-width: 72%;
+    padding: 8px 12px 6px;
+    border-radius: 10px;
+    box-shadow: 0 1px 1px rgba(0, 0, 0, 0.08);
+    word-wrap: break-word;
+    white-space: pre-wrap;
+    line-height: 1.45;
+
+    &.in {
+        background: #ffffff;
+        color: #111b21;
+        border-start-start-radius: 2px;
+    }
+
+    &.out {
+        background: #d9fdd3;
+        color: #111b21;
+        border-start-end-radius: 2px;
+    }
+}
+
+.o_alomar_wa_meta {
+    margin-top: 4px;
+    font-size: 0.72rem;
+    color: #667781;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+}
+
+.o_alomar_wa_tick {
+    font-weight: 600;
+
+    &.read {
+        color: #53bdeb;
+    }
+
+    &.failed {
+        color: #dc3545;
+    }
+}
+
+.o_alomar_wa_img {
+    max-width: 260px;
+    max-height: 260px;
+    border-radius: 6px;
+    margin-bottom: 6px;
+    display: block;
+}
+
+.o_alomar_wa_file {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    background: rgba(0, 0, 0, 0.05);
+    border-radius: 6px;
+    margin-bottom: 6px;
+    text-decoration: none;
+    color: #075e54;
+    font-weight: 500;
+}
+
+.o_alomar_wa_err {
+    margin-top: 4px;
+    font-size: 0.78rem;
+    color: #dc3545;
+}
+
+.o_alomar_wa_composer {
+    padding: 10px 16px;
+    background: #f0f2f5;
+    border-top: 1px solid #d9dee3;
+}
+
+.o_alomar_wa_empty {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #667781;
+    text-align: center;
+    padding: 32px;
+}
+
+// Live Template Preview Bubble
+.o_alomar_wa_preview {
+    background: #efeae2;
+    padding: 16px;
+    border-radius: 8px;
+}
+
+.o_alomar_wa_preview_bubble {
+    background: #d9fdd3;
+    color: #111b21;
+    padding: 10px 14px;
+    border-radius: 10px;
+    max-width: 380px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.o_alomar_wa_preview_doc {
+    background: rgba(0, 0, 0, 0.05);
+    padding: 6px 10px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+    font-weight: 500;
+}
+
+.o_alomar_wa_preview_var {
+    background: rgba(37, 211, 102, 0.22);
+    padding: 0 3px;
+    border-radius: 3px;
+}
+
+.o_alomar_wa_preview_time {
+    text-align: end;
+    font-size: 0.72rem;
+    color: #667781;
+    margin-top: 4px;
+}
+
+// Systray Dot & Unread Counter
+.o_alomar_wa_systray_btn {
+    position: relative;
+
+    .o_alomar_wa_systray_badge {
+        position: absolute;
+        top: 2px;
+        inset-inline-end: 0;
+        font-size: 0.65rem;
+        padding: 1px 4px;
+        border-radius: 999px;
+        background: #25d366;
+        color: #ffffff;
+        font-weight: 700;
+        line-height: 1.2;
+    }
+}
+
+.o_alomar_wa_dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+
+    &.connected { background: #25d366; }
+    &.draft { background: #ffc107; }
+    &.error { background: #dc3545; }
+}

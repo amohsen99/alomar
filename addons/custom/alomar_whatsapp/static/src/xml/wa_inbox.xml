@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="alomar_whatsapp.Inbox">
+        <div class="o_alomar_wa_inbox">
+            <!-- Left Sidebar: Conversations -->
+            <div class="o_alomar_wa_sidebar">
+                <div class="o_alomar_wa_sidebar_header">
+                    <h5><i class="fa fa-whatsapp me-2"/>WhatsApp Inbox</h5>
+                    <div class="d-flex gap-1">
+                        <button type="button" class="btn btn-sm btn-light" t-on-click="() => this.openNewComposer()" title="New Message">
+                            <i class="fa fa-pencil-square-o"/>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-light" t-on-click="() => this.refreshConversations()" title="Refresh">
+                            <i class="fa fa-refresh"/>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="o_alomar_wa_search_bar d-flex flex-column gap-2">
+                    <input type="text" class="form-control form-control-sm"
+                           placeholder="Search name, phone, message..."
+                           t-att-value="this.state.search"
+                           t-on-input="(ev) => this.onSearchInput(ev)"/>
+                    <select t-if="this.state.accounts.length &gt; 1" class="form-select form-select-sm" t-on-change="(ev) => this.onAccountFilterChange(ev)">
+                        <option value="">All Accounts</option>
+                        <option t-foreach="this.state.accounts" t-as="acc" t-key="acc.id" t-att-value="acc.id">
+                            <t t-out="acc.name"/>
+                        </option>
+                    </select>
+                </div>
+
+                <div class="o_alomar_wa_filter_tabs">
+                    <button type="button" t-attf-class="btn btn-sm {{ this.state.filterKey === 'active' ? 'btn-success' : 'btn-outline-secondary' }}"
+                            t-on-click="() => this.setFilter('active')">Active</button>
+                    <button type="button" t-attf-class="btn btn-sm {{ this.state.filterKey === 'unread' ? 'btn-success' : 'btn-outline-secondary' }}"
+                            t-on-click="() => this.setFilter('unread')">Unread</button>
+                    <button type="button" t-attf-class="btn btn-sm {{ this.state.filterKey === 'mine' ? 'btn-success' : 'btn-outline-secondary' }}"
+                            t-on-click="() => this.setFilter('mine')">Mine</button>
+                    <button type="button" t-attf-class="btn btn-sm {{ this.state.filterKey === 'unassigned' ? 'btn-success' : 'btn-outline-secondary' }}"
+                            t-on-click="() => this.setFilter('unassigned')">Unassigned</button>
+                    <button type="button" t-attf-class="btn btn-sm {{ this.state.filterKey === 'closed' ? 'btn-success' : 'btn-outline-secondary' }}"
+                            t-on-click="() => this.setFilter('closed')">Closed</button>
+                </div>
+
+                <div class="o_alomar_wa_conv_list">
+                    <div t-if="this.state.loading" class="p-4 text-center text-muted">Loading...</div>
+                    <div t-elif="!this.state.conversations.length" class="p-4 text-center text-muted small">
+                        No conversations match this filter.
+                    </div>
+                    <div t-foreach="this.state.conversations" t-as="conv" t-key="conv.id"
+                         t-attf-class="o_alomar_wa_conv_item {{ this.state.selectedId === conv.id ? 'active' : '' }}"
+                         t-on-click="() => this.selectConversation(conv.id)">
+                        <div class="o_alomar_wa_avatar">
+                            <t t-out="this.initials(conv.name)"/>
+                        </div>
+                        <div class="o_alomar_wa_conv_body">
+                            <div class="d-flex justify-content-between align-items-center gap-1">
+                                <span class="fw-semibold text-truncate" t-out="conv.name"/>
+                                <small class="text-muted text-nowrap" t-out="conv.last_message_display"/>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center gap-1 mt-1">
+                                <small class="text-muted text-truncate" dir="auto" t-out="conv.last_message_preview || conv.phone"/>
+                                <span t-if="conv.unread_count" class="badge rounded-pill text-bg-success">
+                                    <t t-out="conv.unread_count"/>
+                                </span>
+                            </div>
+                            <div class="d-flex align-items-center gap-1 mt-1 flex-wrap">
+                                <span t-if="conv.opted_out" class="badge text-bg-danger" style="font-size: 0.65rem;">STOP</span>
+                                <span t-if="conv.user_name" class="badge text-bg-light border text-muted" style="font-size: 0.65rem;">
+                                    <i class="fa fa-user me-1"/><t t-out="conv.user_name"/>
+                                </span>
+                                <span class="badge text-bg-light border text-muted" style="font-size: 0.65rem;" t-out="conv.account_name"/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Pane: Active Conversation -->
+            <div class="o_alomar_wa_chat">
+                <t t-if="this.state.selectedConv">
+                    <div class="o_alomar_wa_chat_header">
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="o_alomar_wa_avatar">
+                                <t t-out="this.initials(this.state.selectedConv.name)"/>
+                            </div>
+                            <div>
+                                <div class="fw-bold">
+                                    <t t-out="this.state.selectedConv.name"/>
+                                    <span t-if="this.state.selectedConv.opted_out" class="badge text-bg-danger ms-2">STOP</span>
+                                </div>
+                                <small class="text-muted">
+                                    <t t-out="this.state.selectedConv.phone"/> · <t t-out="this.state.selectedConv.window_info"/>
+                                </small>
+                            </div>
+                        </div>
+
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <select class="form-select form-select-sm" style="width: 150px;" t-on-change="(ev) => this.onAssignChange(ev)" title="Assign To">
+                                <option value="" t-att-selected="!this.state.selectedConv.user_id">Unassigned</option>
+                                <option t-foreach="this.state.users" t-as="u" t-key="u.id" t-att-value="u.id"
+                                        t-att-selected="this.state.selectedConv.user_id === u.id">
+                                    <t t-out="u.name"/>
+                                </option>
+                            </select>
+
+                            <button t-if="this.state.selectedConv.partner_id" type="button" class="btn btn-sm btn-outline-secondary"
+                                    t-on-click="() => this.openPartner()" title="Open Contact">
+                                <i class="fa fa-address-card-o me-1"/>Contact
+                            </button>
+                            <button t-else="" type="button" class="btn btn-sm btn-outline-primary"
+                                    t-on-click="() => this.updateConv('create_partner')">
+                                <i class="fa fa-user-plus me-1"/>Create Contact
+                            </button>
+
+                            <button t-if="this.state.selectedConv.last_res_id" type="button" class="btn btn-sm btn-outline-info"
+                                    t-on-click="() => this.openLastDocument()">
+                                <i class="fa fa-file-text-o me-1"/><t t-out="this.state.selectedConv.last_res_name"/>
+                            </button>
+
+                            <button t-if="this.state.selectedConv.state !== 'closed'" type="button" class="btn btn-sm btn-outline-secondary"
+                                    t-on-click="() => this.updateConv('close')">
+                                <i class="fa fa-check me-1"/>Close
+                            </button>
+                            <button t-else="" type="button" class="btn btn-sm btn-outline-warning"
+                                    t-on-click="() => this.updateConv('reopen')">
+                                <i class="fa fa-undo me-1"/>Reopen
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Messages Feed -->
+                    <div class="o_alomar_wa_messages" t-ref="this.messagesRef">
+                        <div t-if="!this.state.messages.length" class="o_alomar_wa_empty">
+                            <i class="fa fa-comments-o fa-2x mb-2"/>
+                            <div>No messages yet in this conversation.</div>
+                        </div>
+                        <div t-foreach="this.state.messages" t-as="msg" t-key="msg.id"
+                             t-attf-class="o_alomar_wa_row {{ msg.direction }}">
+                            <div t-attf-class="o_alomar_wa_bubble {{ msg.direction }}" dir="auto">
+                                <t t-if="msg.attachment">
+                                    <a t-if="msg.attachment.is_image" t-att-href="msg.attachment.url" target="_blank">
+                                        <img t-att-src="msg.attachment.preview_url" class="o_alomar_wa_img"/>
+                                    </a>
+                                    <audio t-elif="msg.attachment.is_audio" controls="controls" class="mb-1" style="max-width: 240px;">
+                                        <source t-att-src="msg.attachment.preview_url" t-att-type="msg.attachment.mimetype"/>
+                                    </audio>
+                                    <a t-else="" t-att-href="msg.attachment.url" class="o_alomar_wa_file">
+                                        <i class="fa fa-paperclip"/><t t-out="msg.attachment.name"/>
+                                    </a>
+                                </t>
+                                <div t-if="msg.body" t-out="msg.body"/>
+                                <div t-if="msg.state === 'failed' and msg.error" class="o_alomar_wa_err">
+                                    <i class="fa fa-exclamation-triangle me-1"/><t t-out="msg.error"/>
+                                </div>
+                                <div class="o_alomar_wa_meta">
+                                    <span t-if="msg.origin === 'phone'">Phone ·</span>
+                                    <span t-elif="msg.user_name and msg.direction === 'out'"><t t-out="msg.user_name"/> ·</span>
+                                    <span t-out="msg.time_display"/>
+                                    <span t-if="msg.tick" t-attf-class="o_alomar_wa_tick {{ msg.state }}" t-out="msg.tick"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Composer Bar -->
+                    <div class="o_alomar_wa_composer">
+                        <div t-if="this.state.selectedConv.opted_out" class="alert alert-danger mb-0 py-2 d-flex justify-content-between align-items-center">
+                            <span>This customer sent STOP / توقف. Outgoing messages are blocked.</span>
+                            <button type="button" class="btn btn-sm btn-outline-danger"
+                                    t-on-click="() => this.updateConv('toggle_opt_out')">Re-enable</button>
+                        </div>
+                        <t t-else="">
+                            <div class="d-flex gap-2 mb-2 align-items-center flex-wrap" t-if="this.availableTemplates.length">
+                                <select class="form-select form-select-sm" style="max-width: 280px;" t-on-change="(ev) => this.onTemplateChange(ev)"
+                                        t-att-value="this.state.replyTemplateId">
+                                    <option value="">Insert template...</option>
+                                    <option t-foreach="this.availableTemplates" t-as="t" t-key="t.id" t-att-value="t.id">
+                                        <t t-out="t.name"/>
+                                    </option>
+                                </select>
+                                <input t-if="this.selectedTemplate and this.selectedTemplate.source === 'meta' and this.selectedTemplate.variable_count &gt; 0"
+                                       type="text" class="form-control form-control-sm" style="max-width: 260px;"
+                                       placeholder="Meta values: val1 | val2"
+                                       t-model.proxy="this.state.replyTemplateParams"/>
+                            </div>
+
+                            <div t-if="this.state.pendingFile" class="alert alert-light border py-1 px-2 mb-2 d-flex justify-content-between align-items-center small">
+                                <span><i class="fa fa-paperclip me-1"/><t t-out="this.state.pendingFile.name"/></span>
+                                <button type="button" class="btn-close btn-sm" t-on-click="() => this.clearPendingFile()"/>
+                            </div>
+
+                            <div class="d-flex gap-2 align-items-end">
+                                <input type="file" class="d-none" t-ref="this.fileInputRef" t-on-change="(ev) => this.onFileSelected(ev)"/>
+                                <button t-if="this.state.selectedConv.can_send_files" type="button"
+                                        class="btn btn-light border" t-on-click="() => this.triggerFileUpload()" title="Attach File (max 16 MB)">
+                                    <i class="fa fa-paperclip"/>
+                                </button>
+                                <textarea class="form-control" rows="2" dir="auto"
+                                          placeholder="Type a message... (Enter to send, Shift+Enter for new line)"
+                                          t-model.proxy="this.state.replyBody"
+                                          t-on-keydown="(ev) => this.onReplyKeydown(ev)"/>
+                                <button type="button" class="btn btn-success px-3"
+                                        t-att-disabled="this.state.sending"
+                                        t-on-click="() => this.sendReply()">
+                                    <i class="fa fa-paper-plane me-1"/>
+                                    <span t-if="this.state.selectedConv.provider === 'click_to_chat'">WhatsApp Web</span>
+                                    <span t-else="">Send</span>
+                                </button>
+                            </div>
+                        </t>
+                    </div>
+                </t>
+
+                <div t-else="" class="o_alomar_wa_empty">
+                    <i class="fa fa-whatsapp fa-4x text-success mb-3"/>
+                    <h4>Alomar WhatsApp Live Inbox</h4>
+                    <p class="mb-3">Select a conversation on the left or start a new WhatsApp message.</p>
+                    <button type="button" class="btn btn-success" t-on-click="() => this.openNewComposer()">
+                        <i class="fa fa-pencil-square-o me-2"/>New WhatsApp Message
+                    </button>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>

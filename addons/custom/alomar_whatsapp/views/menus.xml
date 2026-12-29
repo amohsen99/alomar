@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_alomar_wa_root"
+              name="WhatsApp"
+              web_icon="alomar_whatsapp,static/description/icon.png"
+              groups="alomar_whatsapp.group_wa_user"
+              sequence="42"/>
+
+    <menuitem id="menu_alomar_wa_inbox"
+              name="Live Inbox"
+              parent="menu_alomar_wa_root"
+              action="action_wa_inbox_realtime"
+              sequence="10"/>
+
+    <menuitem id="menu_alomar_wa_board"
+              name="Conversations Board"
+              parent="menu_alomar_wa_root"
+              action="action_wa_conversation"
+              sequence="20"/>
+
+    <menuitem id="menu_alomar_wa_messages"
+              name="Message Log"
+              parent="menu_alomar_wa_root"
+              action="action_wa_message"
+              sequence="30"/>
+
+    <menuitem id="menu_alomar_wa_crm_stage_campaign"
+              name="CRM Stage Campaign"
+              parent="menu_alomar_wa_root"
+              action="action_wa_crm_stage_wizard"
+              sequence="40"/>
+
+    <menuitem id="menu_crm_wa_stage_campaign"
+              name="Send WhatsApp by Stage"
+              parent="crm.crm_menu_sales"
+              action="action_wa_crm_stage_wizard"
+              groups="alomar_whatsapp.group_wa_user"
+              sequence="35"/>
+
+    <menuitem id="menu_alomar_wa_config"
+              name="Configuration"
+              parent="menu_alomar_wa_root"
+              groups="alomar_whatsapp.group_wa_manager"
+              sequence="90"/>
+
+    <menuitem id="menu_alomar_wa_accounts"
+              name="WhatsApp Accounts"
+              parent="menu_alomar_wa_config"
+              action="action_wa_account"
+              sequence="10"/>
+
+    <menuitem id="menu_alomar_wa_templates"
+              name="Templates"
+              parent="menu_alomar_wa_config"
+              action="action_wa_template"
+              sequence="20"/>
+
+    <menuitem id="menu_alomar_wa_settings"
+              name="Settings"
+              parent="menu_alomar_wa_config"
+              action="action_wa_settings"
+              sequence="30"/>
+</odoo>

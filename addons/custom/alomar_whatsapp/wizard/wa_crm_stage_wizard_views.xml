@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="wa_crm_stage_wizard_view_form" model="ir.ui.view">
+        <field name="name">alomar.wa.crm.stage.wizard.form</field>
+        <field name="model">alomar.wa.crm.stage.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Send WhatsApp to CRM Leads by Stage">
+                <field name="state" invisible="1"/>
+                <field name="provider" invisible="1"/>
+                <field name="can_send_files" invisible="1"/>
+                <field name="template_source" invisible="1"/>
+
+                <sheet>
+                    <!-- Step 1: Prepare & Filter Leads by Stage -->
+                    <div invisible="state != 'draft'">
+                        <div class="alert alert-info mb-3" role="status" invisible="provider != 'click_to_chat'">
+                            <b>Click-to-Chat Mode:</b> Clicking <b>Prepare Queue</b> will build a personalized list where you can click <b>Open WhatsApp</b> for each lead one by one.
+                            Switch to a <b>QR Gateway</b> or <b>Meta Cloud API</b> account for automatic one-click server sending.
+                        </div>
+                        <group string="1. Target CRM Stages &amp; Filters">
+                            <group>
+                                <field name="stage_ids" widget="many2many_tags" options="{'no_create': True}"
+                                       placeholder="Choose one or more CRM stages..."/>
+                                <field name="team_id" options="{'no_create': True}"/>
+                                <field name="user_id" options="{'no_create': True}"/>
+                            </group>
+                            <group>
+                                <field name="lead_type"/>
+                                <field name="tag_ids" widget="many2many_tags" options="{'color_field': 'color', 'no_create': True}"/>
+                                <field name="only_with_phone"/>
+                                <field name="skip_opted_out"/>
+                            </group>
+                        </group>
+
+                        <group string="2. Message &amp; Account">
+                            <group>
+                                <field name="account_id" options="{'no_create': True}"/>
+                                <field name="template_id" options="{'no_create': True}"/>
+                                <field name="template_params" invisible="template_source != 'meta'" placeholder="Value 1 | Value 2"/>
+                            </group>
+                            <group>
+                                <field name="lead_count" readonly="1" class="fw-bold text-success"/>
+                                <field name="attachment_file" filename="attachment_filename" invisible="not can_send_files"/>
+                                <field name="attachment_filename" invisible="1"/>
+                            </group>
+                        </group>
+
+                        <group>
+                            <field name="body" nolabel="1" colspan="2"
+                                   readonly="template_source == 'meta'"
+                                   placeholder="Hello {{ object.contact_name or object.partner_id.name or object.name }}, we are following up on {{ object.name }}..."/>
+                        </group>
+
+                        <notebook>
+                            <page string="Matched Leads" name="matched_leads">
+                                <field name="lead_ids" nolabel="1">
+                                    <list>
+                                        <field name="name"/>
+                                        <field name="contact_name"/>
+                                        <field name="partner_id"/>
+                                        <field name="phone"/>
+                                        <field name="stage_id"/>
+                                        <field name="user_id" widget="many2one_avatar_user"/>
+                                    </list>
+                                </field>
+                            </page>
+                        </notebook>
+                    </div>
+
+                    <!-- Step 2: Delivery Summary & Click-to-Chat Queue -->
+                    <div invisible="state != 'done'">
+                        <div class="row text-center mb-3">
+                            <div class="col-3" invisible="not sent_count">
+                                <div class="p-2 rounded bg-success-subtle text-success fw-bold">
+                                    <div class="fs-4"><field name="sent_count" readonly="1"/></div>
+                                    <div>Sent</div>
+                                </div>
+                            </div>
+                            <div class="col-3" invisible="not queued_count">
+                                <div class="p-2 rounded bg-primary-subtle text-primary fw-bold">
+                                    <div class="fs-4"><field name="queued_count" readonly="1"/></div>
+                                    <div>Ready to Open</div>
+                                </div>
+                            </div>
+                            <div class="col-3" invisible="not skipped_count">
+                                <div class="p-2 rounded bg-warning-subtle text-warning fw-bold">
+                                    <div class="fs-4"><field name="skipped_count" readonly="1"/></div>
+                                    <div>Skipped</div>
+                                </div>
+                            </div>
+                            <div class="col-3" invisible="not failed_count">
+                                <div class="p-2 rounded bg-danger-subtle text-danger fw-bold">
+                                    <div class="fs-4"><field name="failed_count" readonly="1"/></div>
+                                    <div>Failed</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <field name="result_line_ids" nolabel="1">
+                            <list create="0" delete="0">
+                                <field name="lead_id"/>
+                                <field name="stage_id"/>
+                                <field name="phone"/>
+                                <field name="rendered_body"/>
+                                <field name="status" widget="badge"
+                                       decoration-success="status == 'sent'"
+                                       decoration-info="status == 'queued'"
+                                       decoration-warning="status == 'skipped'"
+                                       decoration-danger="status == 'failed'"/>
+                                <field name="note"/>
+                                <button name="action_open_click_to_chat"
+                                        type="object"
+                                        string="Open WhatsApp"
+                                        icon="fa-whatsapp"
+                                        class="btn-success"
+                                        invisible="status != 'queued'"/>
+                            </list>
+                        </field>
+                    </div>
+                </sheet>
+
+                <footer>
+                    <button name="action_send_campaign"
+                            type="object"
+                            string="Send to Matching Leads"
+                            class="btn-primary"
+                            invisible="state != 'draft' or provider == 'click_to_chat'"/>
+                    <button name="action_send_campaign"
+                            type="object"
+                            string="Prepare Click-to-Chat Queue"
+                            class="btn-primary"
+                            invisible="state != 'draft' or provider != 'click_to_chat'"/>
+                    <button string="Close" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_wa_crm_stage_wizard" model="ir.actions.act_window">
+        <field name="name">Send WhatsApp by CRM Stage</field>
+        <field name="res_model">alomar.wa.crm.stage.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="wa_message_view_search" model="ir.ui.view">
+        <field name="name">alomar.wa.message.search</field>
+        <field name="model">alomar.wa.message</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="body"/>
+                <field name="phone"/>
+                <field name="partner_id"/>
+                <field name="account_id"/>
+                <filter name="filter_in" string="Received" domain="[('direction', '=', 'in')]"/>
+                <filter name="filter_out" string="Sent" domain="[('direction', '=', 'out')]"/>
+                <filter name="filter_failed" string="Failed" domain="[('state', '=', 'failed')]"/>
+                <group>
+                    <filter name="group_account" string="Account" context="{'group_by': 'account_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_direction" string="Direction" context="{'group_by': 'direction'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="wa_message_view_list" model="ir.ui.view">
+        <field name="name">alomar.wa.message.list</field>
+        <field name="model">alomar.wa.message</field>
+        <field name="arch" type="xml">
+            <list create="0" decoration-danger="state == 'failed'">
+                <field name="date"/>
+                <field name="direction" widget="badge" decoration-info="direction == 'in'" decoration-primary="direction == 'out'"/>
+                <field name="partner_id"/>
+                <field name="phone"/>
+                <field name="body"/>
+                <field name="msg_type" optional="hide"/>
+                <field name="user_id" optional="show"/>
+                <field name="account_id" optional="hide"/>
+                <field name="state" widget="badge"
+                       decoration-success="state in ('delivered', 'read', 'received')"
+                       decoration-info="state == 'sent'"
+                       decoration-danger="state == 'failed'"/>
+                <field name="error" optional="hide"/>
+                <button name="action_retry" type="object" string="Retry" icon="fa-refresh"
+                        invisible="direction != 'out' or state != 'failed'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_wa_message" model="ir.actions.act_window">
+        <field name="name">Message Log</field>
+        <field name="res_model">alomar.wa.message</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>

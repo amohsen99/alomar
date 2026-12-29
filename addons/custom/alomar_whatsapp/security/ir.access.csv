@@ -1,0 +1,16 @@
+id,name,model_id,group_id/id,operation,domain
+access_alomar_wa_account_user,Alomar WA accounts: users read,alomar.wa.account,group_wa_user,r,
+access_alomar_wa_account_manager,Alomar WA accounts: managers,alomar.wa.account,group_wa_manager,crud,
+access_alomar_wa_conversation_user,Alomar WA conversations: own or unassigned,alomar.wa.conversation,group_wa_user,cru,"['|', ('user_id', '=', False), ('user_id', '=', user.id)]"
+access_alomar_wa_conversation_manager,Alomar WA conversations: managers,alomar.wa.conversation,group_wa_manager,crud,
+access_alomar_wa_message_user,Alomar WA messages: own or unassigned,alomar.wa.message,group_wa_user,cr,"['|', ('conversation_id.user_id', '=', False), ('conversation_id.user_id', '=', user.id)]"
+access_alomar_wa_message_manager,Alomar WA messages: managers,alomar.wa.message,group_wa_manager,crud,
+access_alomar_wa_template_user,Alomar WA templates: users read,alomar.wa.template,group_wa_user,r,
+access_alomar_wa_template_manager,Alomar WA templates: managers,alomar.wa.template,group_wa_manager,crud,
+access_alomar_wa_composer_user,Alomar WA composer: users,alomar.wa.composer,group_wa_user,crud,
+access_alomar_wa_crm_stage_wizard_user,Alomar WA CRM stage wizard: users,alomar.wa.crm.stage.wizard,group_wa_user,crud,
+access_alomar_wa_crm_stage_line_user,Alomar WA CRM stage result lines: users,alomar.wa.crm.stage.line,group_wa_user,crud,
+restrict_alomar_wa_account_company,Alomar WA accounts: multi-company,alomar.wa.account,,crud,"[('company_id', 'in', company_ids)]"
+restrict_alomar_wa_conversation_company,Alomar WA conversations: multi-company,alomar.wa.conversation,,crud,"[('company_id', 'in', company_ids)]"
+restrict_alomar_wa_message_company,Alomar WA messages: multi-company,alomar.wa.message,,crud,"[('company_id', 'in', company_ids)]"
+restrict_alomar_wa_template_company,Alomar WA templates: multi-company,alomar.wa.template,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
