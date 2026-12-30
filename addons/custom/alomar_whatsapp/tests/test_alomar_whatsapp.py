@@ -198,3 +198,32 @@ class TestAlomarWhatsapp(TransactionCase):
         self.assertEqual(wiz_gw.sent_count, 2)
         self.assertEqual(wiz_gw.skipped_count, 1)  # lead2 has no phone
         self.assertEqual(wiz_gw.failed_count, 0)
+
+    def test_template_without_model_and_cross_model_rendering(self):
+        # User creates a new template without setting model_id and uses CRM expression
+        tmpl_no_model = self.env["alomar.wa.template"].create({
+            "name": "New User Template No Model",
+            "source": "odoo",
+            "language": "ar",
+            "body_text": "السلام عليكم أستاذ *{{ object.contact_name or object.partner_id.name or object.name }}*،",
+        })
+        # Works on res.partner (even though res.partner has no contact_name or partner_id)
+        self.assertEqual(tmpl_no_model._wa_render_odoo(self.partner), "السلام عليكم أستاذ *أحمد محمد*،")
+
+        # Works on crm.lead
+        lead = self.env["crm.lead"].create({
+            "name": "طلب طباعة",
+            "contact_name": "خالد حسن",
+            "phone": "01022334455",
+            "country_id": self.egypt.id,
+        })
+        self.assertEqual(tmpl_no_model._wa_render_odoo(lead), "السلام عليكم أستاذ *خالد حسن*،")
+
+        # Works in Live Inbox via rpc_render_template even for an unknown contact
+        conv = self.env["alomar.wa.conversation"].create({
+            "account_id": self.account_gw.id,
+            "phone": "+201055667788",
+            "profile_name": "عميل جديد",
+        })
+        rendered_inbox = self.env["alomar.wa.conversation"].rpc_render_template(conv.id, tmpl_no_model.id)
+        self.assertEqual(rendered_inbox, "السلام عليكم أستاذ *عميل جديد*،")

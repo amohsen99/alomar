@@ -528,10 +528,14 @@ class AlomarWaAccount(models.Model):
         is_meta_template = bool(template and template.source == "meta")
         if is_meta_template:
             text = template._wa_render_meta(params)
-        elif template and template.source == "odoo" and record and not body:
-            text = template._wa_render_odoo(record)
+        elif template and template.source == "odoo" and not body:
+            text = template._wa_render_odoo(record or partner, fallback_name=conversation.name or "")
         else:
             text = body or ""
+            if "{{" in text and "}}" in text and not is_meta_template:
+                text = self.env["alomar.wa.template"]._wa_render_text(
+                    text, record=record or partner, fallback_name=conversation.name or ""
+                )
 
         if acc._wa_official() and not is_meta_template and not conversation.window_open:
             raise UserError(_("The 24-hour customer service window is closed. Meta requires an approved template."))

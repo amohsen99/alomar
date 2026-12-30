@@ -16,6 +16,43 @@ WA_FORMATS = [
 ]
 
 
+class _SafeRecordProxy:
+    """Attribute-tolerant read-only view over an Odoo record (or fallback dict).
+
+    Allows expressions like ``object.contact_name or object.partner_id.name or object.name``
+    to work cleanly across ``crm.lead``, ``res.partner``, ``account.move``, and unknown
+    WhatsApp conversations without raising ``AttributeError`` on missing fields.
+    """
+
+    def __init__(self, record=None, fallback_name=""):
+        self._record = record
+        self._fallback_name = fallback_name or ""
+
+    def __bool__(self):
+        return bool(self._record or self._fallback_name)
+
+    def __str__(self):
+        if self._record:
+            return self._record.display_name or ""
+        return self._fallback_name
+
+    def __getattr__(self, attr):
+        if attr.startswith("_"):
+            raise AttributeError(attr)
+        rec = self._record
+        if rec and attr in rec._fields:
+            val = rec[attr]
+            field = rec._fields[attr]
+            if field.type == "many2one":
+                return _SafeRecordProxy(val) if val else _SafeRecordProxy()
+            if field.type in ("one2many", "many2many"):
+                return ", ".join(val.mapped("display_name")) if val else ""
+            return val if val not in (False, None) else ""
+        if attr in ("name", "display_name", "contact_name") and self._fallback_name:
+            return self._fallback_name
+        return _SafeRecordProxy()
+
+
 class AlomarWaTemplate(models.Model):
     """Unified WhatsApp Templates:
     - ``odoo``: Dynamic Odoo inline templates ({{ object.partner_id.name }}) with QWeb PDF attachment & live preview.
@@ -161,15 +198,42 @@ class AlomarWaTemplate(models.Model):
             self.body_text or "",
         )
 
-    def _wa_render_odoo(self, record):
+    def _wa_render_odoo(self, record, fallback_name=""):
         self.ensure_one()
-        if not record or not self.model or record._name != self.model:
-            return self.body_text or ""
-        try:
-            rendered = self._render_field("body_text", [record.id], compute_lang=True)
-            return (rendered.get(record.id) or self.body_text or "").strip()
-        except Exception:
-            return self.body_text or ""
+        return self._wa_render_text(self.body_text or "", record=record, fallback_name=fallback_name)
+
+    @api.model
+    def _wa_render_text(self, raw_text, record=None, fallback_name=""):
+        """Render ``{{ object... }}`` inline expressions safely for any record or conversation."""
+        raw = raw_text or ""
+        if "{{" not in raw or "}}" not in raw:
+            return raw
+
+        # 1) Try native Odoo inline_template engine on the target record first
+        if record:
+            try:
+                rendered = self._render_template(raw, record._name, [record.id], engine="inline_template")
+                result = (rendered.get(record.id) or "").strip()
+                if result and "{{" not in result:
+                    return result
+            except Exception:
+                pass
+
+        # 2) Attribute-tolerant fallback (handles cross-model expressions like contact_name on res.partner
+        #    or Live Inbox conversations without a linked res.partner yet)
+        proxy_obj = _SafeRecordProxy(record=record, fallback_name=fallback_name)
+
+        def _eval_expr(match):
+            expr = match.group(1).strip()
+            try:
+                val = safe_eval(expr, {"object": proxy_obj})
+                if isinstance(val, _SafeRecordProxy):
+                    return str(val)
+                return "" if val in (False, None) else str(val)
+            except Exception:
+                return match.group(0)
+
+        return EXPRESSION_RE.sub(_eval_expr, raw).strip()
 
     def _wa_render_report(self, record):
         """Render QWeb PDF for ``record`` if report_id is set. Returns (filename, bytes) or None."""
@@ -194,15 +258,13 @@ class AlomarWaTemplate(models.Model):
         raw = self.body_text or ""
         exprs = list(dict.fromkeys(EXPRESSION_RE.findall(raw)))
         sample_values = {}
-        if self.source == "odoo" and exprs and self.model and self.model in self.env:
-            sample = self.env[self.model].search([], limit=1)
+        if self.source == "odoo" and exprs:
+            target_model = self.model if (self.model and self.model in self.env) else "res.partner"
+            sample = self.env[target_model].search([], limit=1)
             if sample:
                 for expr in exprs:
-                    try:
-                        res = self._render_template("{{ %s }}" % expr, sample._name, sample.ids, engine="inline_template")
-                        sample_values[expr] = (res.get(sample.id) or "").strip()
-                    except Exception:
-                        sample_values[expr] = False
+                    rendered_val = self._wa_render_text("{{ %s }}" % expr, record=sample, fallback_name=sample.display_name)
+                    sample_values[expr] = rendered_val if rendered_val and "{{" not in rendered_val else False
 
         placeholder_str = str(escape(EXPRESSION_RE.sub(lambda m: "\x00%d\x00" % exprs.index(m.group(1)), raw)))
         for pattern, tag in WA_FORMATS:

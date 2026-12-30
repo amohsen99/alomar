@@ -192,8 +192,10 @@ class AlomarWaComposer(models.TransientModel):
         record = None
         if self.res_model and self.res_id and self.res_model in self.env:
             record = self.env[self.res_model].browse(self.res_id).exists()
+        target = record or self.partner_id or None
+        fallback = self.partner_id.name if self.partner_id else ""
         if self.template_id.source == "odoo":
-            self.body = self.template_id._wa_render_odoo(record) if record else self.template_id.body_text
+            self.body = self.template_id._wa_render_odoo(target, fallback_name=fallback)
             if self.template_id.report_id:
                 self.report_id = self.template_id.report_id
             if self.template_id.include_portal_link:
@@ -205,6 +207,12 @@ class AlomarWaComposer(models.TransientModel):
         self.ensure_one()
         record = self.env[self.res_model].browse(self.res_id).exists() if self.res_model and self.res_id else None
         body = self.body or ""
+        if "{{" in body and "}}" in body and (not self.template_id or self.template_id.source != "meta"):
+            body = self.env["alomar.wa.template"]._wa_render_text(
+                body,
+                record=record or self.partner_id or None,
+                fallback_name=self.partner_id.name if self.partner_id else "",
+            )
         if self.include_portal_link and record:
             link = self._wa_portal_url(record)
             if link and link not in body:

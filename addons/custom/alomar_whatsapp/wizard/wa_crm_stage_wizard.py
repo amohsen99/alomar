@@ -108,13 +108,8 @@ class AlomarWaCrmStageWizard(models.TransientModel):
             params = [p.strip() for p in (self.template_params or "").split("|")] if self.template_params else []
             return self.template_id._wa_render_meta(params)
         if "{{" in raw and "}}" in raw:
-            try:
-                rendered = self.env["mail.render.mixin"]._render_template(
-                    raw, "crm.lead", [lead.id], engine="inline_template"
-                )
-                return (rendered.get(lead.id) or raw).strip()
-            except Exception:
-                return raw
+            fallback = lead.contact_name or (lead.partner_id.name if lead.partner_id else "") or lead.name or ""
+            return self.env["alomar.wa.template"]._wa_render_text(raw, record=lead, fallback_name=fallback)
         return raw
 
     def action_send_campaign(self):

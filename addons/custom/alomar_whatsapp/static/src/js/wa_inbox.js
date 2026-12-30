@@ -168,12 +168,23 @@ export class AlomarWaInbox extends Component {
         return this.state.templates.find((t) => t.id === Number(this.state.replyTemplateId)) || null;
     }
 
-    onTemplateChange(ev) {
+    async onTemplateChange(ev) {
         this.state.replyTemplateId = ev.target.value;
         const tmpl = this.selectedTemplate;
-        if (tmpl) {
-            this.state.replyBody = tmpl.body_text || "";
+        if (!tmpl) return;
+        if (tmpl.source === "odoo" && this.state.selectedConv) {
+            try {
+                const rendered = await this.orm.silent.call("alomar.wa.conversation", "rpc_render_template", [
+                    this.state.selectedConv.id,
+                    tmpl.id,
+                ]);
+                this.state.replyBody = rendered || tmpl.body_text || "";
+                return;
+            } catch {
+                // fallback below
+            }
         }
+        this.state.replyBody = tmpl.body_text || "";
     }
 
     triggerFileUpload() {

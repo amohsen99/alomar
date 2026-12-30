@@ -226,10 +226,36 @@ class AlomarWaConversation(models.Model):
             "target": "current",
         }
 
+    def _wa_context_record(self):
+        """Return the best Odoo record for rendering templates in this conversation (last linked doc or partner)."""
+        self.ensure_one()
+        if self.last_res_model and self.last_res_id and self.last_res_model in self.env:
+            rec = self.env[self.last_res_model].browse(self.last_res_id).exists()
+            if rec:
+                return rec
+        return self.partner_id or None
+
     @api.onchange("reply_template_id")
     def _onchange_reply_template(self):
         if self.reply_template_id:
-            self.reply_body = self.reply_template_id.body_text
+            if self.reply_template_id.source == "odoo":
+                rec = self._wa_context_record()
+                self.reply_body = self.reply_template_id._wa_render_odoo(rec, fallback_name=self.name or self.profile_name or "")
+            else:
+                self.reply_body = self.reply_template_id.body_text
+
+    @api.model
+    def rpc_render_template(self, conversation_id, template_id):
+        """Render a selected template for the active Live Inbox conversation."""
+        conv = self.browse(int(conversation_id)).exists()
+        tmpl = self.env["alomar.wa.template"].browse(int(template_id)).exists()
+        if not conv or not tmpl:
+            return ""
+        conv.check_access("read")
+        if tmpl.source == "odoo":
+            rec = conv._wa_context_record()
+            return tmpl._wa_render_odoo(rec, fallback_name=conv.name or conv.profile_name or "")
+        return tmpl.body_text or ""
 
     # ------------------------------------------------------------------ Real-Time OWL Inbox RPCs
 
