@@ -227,3 +227,52 @@ class TestAlomarWhatsapp(TransactionCase):
         })
         rendered_inbox = self.env["alomar.wa.conversation"].rpc_render_template(conv.id, tmpl_no_model.id)
         self.assertEqual(rendered_inbox, "السلام عليكم أستاذ *عميل جديد*،")
+
+    def test_multiple_attachments_in_composer_and_crm_stage(self):
+        from unittest.mock import patch
+
+        stage = self.env["crm.stage"].create({"name": "Multi File Stage", "sequence": 20})
+        lead = self.env["crm.lead"].create({
+            "name": "عميل كتالوجات",
+            "contact_name": "يوسف",
+            "phone": "01077889900",
+            "country_id": self.egypt.id,
+            "stage_id": stage.id,
+        })
+        att1 = self.env["ir.attachment"].create({
+            "name": "brochure1.pdf", "raw": b"%PDF-1.4 file1", "mimetype": "application/pdf"
+        })
+        att2 = self.env["ir.attachment"].create({
+            "name": "price_list.pdf", "raw": b"%PDF-1.4 file2", "mimetype": "application/pdf"
+        })
+
+        # 1) Direct CRM Lead Composer with 2 attachments
+        composer = self.env["alomar.wa.composer"].with_context(
+            active_model="crm.lead", active_id=lead.id
+        ).create({
+            "account_id": self.account_gw.id,
+            "body": "مرفق الكتالوج وقائمة الأسعار",
+            "attachment_ids": [(6, 0, [att1.id, att2.id])],
+        })
+        with patch.object(type(self.account_gw), "_wa_send_gateway", side_effect=["GW-F1", "GW-F2"]) as mock_send:
+            composer.action_send()
+            self.assertEqual(mock_send.call_count, 2)
+            # First call has caption + att1, second call has empty caption + att2
+            self.assertEqual(mock_send.call_args_list[0][0][1], "مرفق الكتالوج وقائمة الأسعار")
+            self.assertEqual(mock_send.call_args_list[0][0][2].name, "brochure1.pdf")
+            self.assertEqual(mock_send.call_args_list[1][0][1], "")
+            self.assertEqual(mock_send.call_args_list[1][0][2].name, "price_list.pdf")
+
+        # 2) CRM Stage Campaign Wizard with 2 attachments
+        wiz = self.env["alomar.wa.crm.stage.wizard"].create({
+            "stage_ids": [(6, 0, [stage.id])],
+            "account_id": self.account_gw.id,
+            "body": "أهلاً {{ object.contact_name }}",
+            "attachment_ids": [(6, 0, [att1.id, att2.id])],
+        })
+        with patch.object(type(self.account_gw), "_wa_send_gateway", side_effect=["GW-C1", "GW-C2"]) as mock_send:
+            wiz.action_send_campaign()
+            self.assertEqual(mock_send.call_count, 2)
+            self.assertEqual(wiz.sent_count, 1)
+            self.assertEqual(mock_send.call_args_list[0][0][1], "أهلاً يوسف")
+            self.assertEqual(mock_send.call_args_list[1][0][2].name, "price_list.pdf")

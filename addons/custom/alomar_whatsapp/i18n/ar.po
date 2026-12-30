@@ -411,11 +411,6 @@ msgid "Attach Document PDF"
 msgstr "إرفاق ملف PDF للمستند"
 
 #. module: alomar_whatsapp
-#: model:ir.model.fields,field_description:alomar_whatsapp.field_alomar_wa_composer__extra_file
-msgid "Extra Attachment"
-msgstr "مرفق إضافي"
-
-#. module: alomar_whatsapp
 #: model:ir.model.fields,field_description:alomar_whatsapp.field_alomar_wa_composer__include_portal_link
 msgid "Include Portal Link"
 msgstr "إضافة رابط البوابة الإلكترونية"
@@ -1028,11 +1023,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/alomar_whatsapp/models/wa_account.py:0
 msgid "Enter the Meta Access Token first."
-msgstr ""
-
-#. module: alomar_whatsapp
-#: model:ir.model.fields,field_description:alomar_whatsapp.field_alomar_wa_composer__extra_filename
-msgid "Extra Filename"
 msgstr ""
 
 #. module: alomar_whatsapp
@@ -2065,16 +2055,6 @@ msgid ""
 msgstr ""
 
 #. module: alomar_whatsapp
-#: model:ir.model.fields,field_description:alomar_whatsapp.field_alomar_wa_crm_stage_wizard__attachment_file
-msgid "Attachment (Brochure / PDF)"
-msgstr "مرفق (كتالوج / PDF)"
-
-#. module: alomar_whatsapp
-#: model:ir.model.fields,field_description:alomar_whatsapp.field_alomar_wa_crm_stage_wizard__attachment_filename
-msgid "Attachment Filename"
-msgstr ""
-
-#. module: alomar_whatsapp
 #: model:ir.model.fields,field_description:alomar_whatsapp.field_crm_stage__wa_auto_send
 msgid "Auto-Send WhatsApp on Stage Entry"
 msgstr "إرسال واتساب تلقائياً عند دخول المرحلة"
@@ -2424,12 +2404,6 @@ msgid "Wizard"
 msgstr ""
 
 #. module: alomar_whatsapp
-#. odoo-python
-#: code:addons/alomar_whatsapp/wizard/wa_crm_stage_wizard.py:0
-msgid "Write a message, choose a template, or attach a file."
-msgstr ""
-
-#. module: alomar_whatsapp
 #: model:alomar.wa.template,body_text:alomar_whatsapp.wa_template_crm_new_lead_ar
 msgid ""
 "السلام عليكم أستاذ *{{ object.contact_name or object.partner_id.name or object.name }}*،\n"
@@ -2442,6 +2416,67 @@ msgid ""
 "مرحباً أستاذ *{{ object.contact_name or object.partner_id.name or object.name }}*،\n"
 "نتابع معكم بخصوص *{{ object.name }}* (المرحلة الحالية: {{ object.stage_id.name }}). يسعدنا الرد على أي استفسار لديكم!"
 msgstr ""
+
+#. module: alomar_whatsapp
+#: model:ir.model.fields,help:alomar_whatsapp.field_alomar_wa_composer__attachment_ids
+msgid ""
+"Attach one or more files (PDFs, images, videos, documents — max 16 MB each)."
+msgstr ""
+
+#. module: alomar_whatsapp
+#: model:ir.model.fields,help:alomar_whatsapp.field_alomar_wa_crm_stage_wizard__attachment_ids
+msgid ""
+"Attach one or more files to send to every matching lead (max 16 MB each)."
+msgstr ""
+
+#. module: alomar_whatsapp
+#. odoo-python
+#: code:addons/alomar_whatsapp/wizard/wa_composer.py:0
+msgid "Attachment '%(name)s' was not sent: %(err)s"
+msgstr ""
+
+#. module: alomar_whatsapp
+#: model:ir.model.fields,field_description:alomar_whatsapp.field_alomar_wa_crm_stage_wizard__attachment_ids
+msgid "Attachments (Brochures / PDFs)"
+msgstr "مرفقات (كتالوجات / PDF — ملف أو أكثر)"
+
+#. module: alomar_whatsapp
+#: model:ir.model.fields,field_description:alomar_whatsapp.field_alomar_wa_composer__attachment_ids
+msgid "Extra Attachments"
+msgstr "مرفقات إضافية (ملف أو أكثر)"
+
+#. module: alomar_whatsapp
+#. odoo-python
+#: code:addons/alomar_whatsapp/wizard/wa_crm_stage_wizard.py:0
+msgid "Sent (%s files)"
+msgstr ""
+
+#. module: alomar_whatsapp
+#. odoo-python
+#: code:addons/alomar_whatsapp/wizard/wa_composer.py:0
+msgid "WhatsApp message and %(count)s files sent to %(phone)s."
+msgstr ""
+
+#. module: alomar_whatsapp
+#. odoo-python
+#: code:addons/alomar_whatsapp/wizard/wa_crm_stage_wizard.py:0
+msgid "Write a message, choose a template, or attach at least one file."
+msgstr ""
+
+#~ msgid "Extra Attachment"
+#~ msgstr "مرفق إضافي"
+
+#~ msgid "Extra Filename"
+#~ msgstr ""
+
+#~ msgid "Attachment (Brochure / PDF)"
+#~ msgstr "مرفق (كتالوج / PDF)"
+
+#~ msgid "Attachment Filename"
+#~ msgstr ""
+
+#~ msgid "Write a message, choose a template, or attach a file."
+#~ msgstr ""
 
 #~ msgid ""
 #~ "Hello %(name)s,\n"

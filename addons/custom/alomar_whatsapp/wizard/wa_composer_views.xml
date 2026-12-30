@@ -36,8 +36,7 @@
                     <group>
                         <group invisible="not can_send_files">
                             <field name="report_id" invisible="not res_model" options="{'no_create': True}"/>
-                            <field name="extra_file" filename="extra_filename"/>
-                            <field name="extra_filename" invisible="1"/>
+                            <field name="attachment_ids" widget="many2many_binary"/>
                         </group>
                         <group>
                             <field name="include_portal_link" invisible="not has_portal_link"/>

@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0-20261215\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 10:19+0000\n"
-"PO-Revision-Date: 2026-12-29 10:19+0000\n"
+"POT-Creation-Date: 2026-12-30 09:00+0000\n"
+"PO-Revision-Date: 2026-12-30 09:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -283,18 +283,31 @@ msgid "Attach PDF Report"
 msgstr ""
 
 #. module: alomar_whatsapp
+#: model:ir.model.fields,help:alomar_whatsapp.field_alomar_wa_composer__attachment_ids
+msgid ""
+"Attach one or more files (PDFs, images, videos, documents — max 16 MB each)."
+msgstr ""
+
+#. module: alomar_whatsapp
+#: model:ir.model.fields,help:alomar_whatsapp.field_alomar_wa_crm_stage_wizard__attachment_ids
+msgid ""
+"Attach one or more files to send to every matching lead (max 16 MB each)."
+msgstr ""
+
+#. module: alomar_whatsapp
 #: model:ir.model.fields,field_description:alomar_whatsapp.field_alomar_wa_conversation__reply_file
 msgid "Attachment"
 msgstr ""
 
 #. module: alomar_whatsapp
-#: model:ir.model.fields,field_description:alomar_whatsapp.field_alomar_wa_crm_stage_wizard__attachment_file
-msgid "Attachment (Brochure / PDF)"
+#. odoo-python
+#: code:addons/alomar_whatsapp/wizard/wa_composer.py:0
+msgid "Attachment '%(name)s' was not sent: %(err)s"
 msgstr ""
 
 #. module: alomar_whatsapp
-#: model:ir.model.fields,field_description:alomar_whatsapp.field_alomar_wa_crm_stage_wizard__attachment_filename
-msgid "Attachment Filename"
+#: model:ir.model.fields,field_description:alomar_whatsapp.field_alomar_wa_crm_stage_wizard__attachment_ids
+msgid "Attachments (Brochures / PDFs)"
 msgstr ""
 
 #. module: alomar_whatsapp
@@ -754,13 +767,8 @@ msgid "Error"
 msgstr ""
 
 #. module: alomar_whatsapp
-#: model:ir.model.fields,field_description:alomar_whatsapp.field_alomar_wa_composer__extra_file
-msgid "Extra Attachment"
-msgstr ""
-
-#. module: alomar_whatsapp
-#: model:ir.model.fields,field_description:alomar_whatsapp.field_alomar_wa_composer__extra_filename
-msgid "Extra Filename"
+#: model:ir.model.fields,field_description:alomar_whatsapp.field_alomar_wa_composer__attachment_ids
+msgid "Extra Attachments"
 msgstr ""
 
 #. module: alomar_whatsapp
@@ -1803,6 +1811,12 @@ msgid "Sent"
 msgstr ""
 
 #. module: alomar_whatsapp
+#. odoo-python
+#: code:addons/alomar_whatsapp/wizard/wa_crm_stage_wizard.py:0
+msgid "Sent (%s files)"
+msgstr ""
+
+#. module: alomar_whatsapp
 #: model:ir.model.fields,field_description:alomar_whatsapp.field_alomar_wa_message__user_id
 msgid "Sent By"
 msgstr ""
@@ -2311,6 +2325,12 @@ msgstr ""
 #. module: alomar_whatsapp
 #. odoo-python
 #: code:addons/alomar_whatsapp/wizard/wa_composer.py:0
+msgid "WhatsApp message and %(count)s files sent to %(phone)s."
+msgstr ""
+
+#. module: alomar_whatsapp
+#. odoo-python
+#: code:addons/alomar_whatsapp/wizard/wa_composer.py:0
 msgid "WhatsApp message sent to %s."
 msgstr ""
 
@@ -2348,7 +2368,7 @@ msgstr ""
 #. module: alomar_whatsapp
 #. odoo-python
 #: code:addons/alomar_whatsapp/wizard/wa_crm_stage_wizard.py:0
-msgid "Write a message, choose a template, or attach a file."
+msgid "Write a message, choose a template, or attach at least one file."
 msgstr ""
 
 #. module: alomar_whatsapp

@@ -4,7 +4,7 @@ import re
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
-from ..models.wa_account import binary_bytes, icp_get, normalize_phone
+from ..models.wa_account import icp_get, normalize_phone
 
 
 class AlomarWaComposer(models.TransientModel):
@@ -42,8 +42,14 @@ class AlomarWaComposer(models.TransientModel):
         string="Attach Document PDF",
         domain="[('model', '=', res_model), ('report_type', '=', 'qweb-pdf')]",
     )
-    extra_file = fields.Binary(string="Extra Attachment", attachment=False)
-    extra_filename = fields.Char()
+    attachment_ids = fields.Many2many(
+        "ir.attachment",
+        "alomar_wa_composer_attachment_rel",
+        "composer_id",
+        "attachment_id",
+        string="Extra Attachments",
+        help="Attach one or more files (PDFs, images, videos, documents — max 16 MB each).",
+    )
     include_portal_link = fields.Boolean(
         string="Include Portal Link",
         help="Append the secure Odoo portal link of this document to the message.",
@@ -218,46 +224,73 @@ class AlomarWaComposer(models.TransientModel):
             if link and link not in body:
                 body = "%s\n%s" % (body, link) if body else link
 
-        attachment = None
+        attachments = []
         if self.can_send_files:
-            if self.extra_file:
-                attachment = self.env["ir.attachment"].create({
-                    "name": self.extra_filename or "attachment",
-                    "raw": binary_bytes(self.extra_file),
-                    "res_model": record._name if record else "res.partner",
-                    "res_id": record.id if record else (self.partner_id.id or 0),
-                })
-            elif self.report_id and record:
+            if self.report_id and record:
                 pdf, _fmt = self.env["ir.actions.report"].sudo()._render_qweb_pdf(self.report_id, [record.id])
                 safe_name = re.sub(r'[\\/:*?"<>|]+', "-", record.display_name or "document")
-                attachment = self.env["ir.attachment"].create({
+                attachments.append(self.env["ir.attachment"].create({
                     "name": "%s.pdf" % safe_name,
                     "raw": pdf,
                     "mimetype": "application/pdf",
                     "res_model": record._name,
                     "res_id": record.id,
-                })
+                }))
+            for att in self.attachment_ids:
+                attachments.append(self.env["ir.attachment"].create({
+                    "name": att.name or "attachment",
+                    "raw": att.raw or b"",
+                    "mimetype": att.mimetype or "application/octet-stream",
+                    "res_model": record._name if record else "res.partner",
+                    "res_id": record.id if record else (self.partner_id.id or 0),
+                }))
 
         params = [p.strip() for p in (self.template_params or "").split("|")] if self.template_params else []
-        message = self.account_id._wa_send(
-            self.phone,
-            body=body,
-            attachment=attachment,
-            template=self.template_id if self.template_id and self.template_id.source == "meta" else None,
-            template_params=params,
-            partner=self.partner_id,
-            record=record,
-        )
-        if message.state == "failed":
-            raise UserError(_("Message was not sent: %s", message.error))
+        meta_tmpl = self.template_id if self.template_id and self.template_id.source == "meta" else None
+
+        if not attachments:
+            message = self.account_id._wa_send(
+                self.phone,
+                body=body,
+                attachment=None,
+                template=meta_tmpl,
+                template_params=params,
+                partner=self.partner_id,
+                record=record,
+            )
+            if message.state == "failed":
+                raise UserError(_("Message was not sent: %s", message.error))
+        else:
+            # First attachment carries the message text as its caption; extra attachments follow in order
+            first_msg = None
+            for idx, att in enumerate(attachments):
+                msg = self.account_id._wa_send(
+                    self.phone,
+                    body=body if idx == 0 else "",
+                    attachment=att,
+                    template=meta_tmpl if idx == 0 else None,
+                    template_params=params if idx == 0 else None,
+                    partner=self.partner_id,
+                    record=record,
+                )
+                if msg.state == "failed":
+                    raise UserError(_("Attachment '%(name)s' was not sent: %(err)s", name=att.name, err=msg.error))
+                if idx == 0:
+                    first_msg = msg
+            message = first_msg
+
         if message.click_to_chat_url:
             return {"type": "ir.actions.act_url", "url": message.click_to_chat_url, "target": "new"}
+        if len(attachments) > 1:
+            toast = _("WhatsApp message and %(count)s files sent to %(phone)s.", count=len(attachments), phone=message.phone)
+        else:
+            toast = _("WhatsApp message sent to %s.", message.phone)
         return {
             "type": "ir.actions.client",
             "tag": "display_notification",
             "params": {
                 "type": "success",
-                "message": _("WhatsApp message sent to %s.", message.phone),
+                "message": toast,
                 "next": {"type": "ir.actions.act_window_close"},
             },
         }

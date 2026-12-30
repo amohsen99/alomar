@@ -4,7 +4,7 @@ import logging
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
-from ..models.wa_account import binary_bytes, build_click_to_chat_url, normalize_phone
+from ..models.wa_account import build_click_to_chat_url, normalize_phone
 
 _logger = logging.getLogger(__name__)
 
@@ -60,8 +60,14 @@ class AlomarWaCrmStageWizard(models.TransientModel):
         string="Message Body",
         help="Supports dynamic lead expressions like {{ object.contact_name or object.name }} and {{ object.stage_id.name }}.",
     )
-    attachment_file = fields.Binary(string="Attachment (Brochure / PDF)", attachment=False)
-    attachment_filename = fields.Char()
+    attachment_ids = fields.Many2many(
+        "ir.attachment",
+        "alomar_wa_crm_stage_attachment_rel",
+        "wizard_id",
+        "attachment_id",
+        string="Attachments (Brochures / PDFs)",
+        help="Attach one or more files to send to every matching lead (max 16 MB each).",
+    )
 
     # Campaign summary & queue lines
     result_line_ids = fields.One2many("alomar.wa.crm.stage.line", "wizard_id", string="Delivery Results")
@@ -116,12 +122,12 @@ class AlomarWaCrmStageWizard(models.TransientModel):
         self.ensure_one()
         if not self.lead_ids:
             raise UserError(_("No CRM leads match the selected stages and filters."))
-        if not self.body and not self.template_id and not self.attachment_file:
-            raise UserError(_("Write a message, choose a template, or attach a file."))
+        if not self.body and not self.template_id and not self.attachment_ids:
+            raise UserError(_("Write a message, choose a template, or attach at least one file."))
 
         acc = self.account_id
         params = [p.strip() for p in (self.template_params or "").split("|")] if self.template_params else []
-        raw_att = binary_bytes(self.attachment_file) if (self.can_send_files and self.attachment_file) else None
+        source_atts = list(self.attachment_ids) if self.can_send_files else []
         is_ctc = acc.provider == "click_to_chat"
 
         lines_vals = []
@@ -196,37 +202,60 @@ class AlomarWaCrmStageWizard(models.TransientModel):
                 })
                 continue
 
-            attachment = None
-            if raw_att:
-                attachment = self.env["ir.attachment"].create({
-                    "name": self.attachment_filename or "attachment",
-                    "raw": raw_att,
-                    "res_model": "crm.lead",
-                    "res_id": lead.id,
-                })
-            elif self.template_id and self.template_id.report_id:
+            lead_attachments = []
+            if self.template_id and self.template_id.report_id:
                 rendered_pdf = self.template_id._wa_render_report(lead)
                 if rendered_pdf:
                     fname, pdf_bytes = rendered_pdf
-                    attachment = self.env["ir.attachment"].create({
+                    lead_attachments.append(self.env["ir.attachment"].create({
                         "name": fname,
                         "raw": pdf_bytes,
                         "mimetype": "application/pdf",
                         "res_model": "crm.lead",
                         "res_id": lead.id,
-                    })
+                    }))
+            for src_att in source_atts:
+                lead_attachments.append(self.env["ir.attachment"].create({
+                    "name": src_att.name or "attachment",
+                    "raw": src_att.raw or b"",
+                    "mimetype": src_att.mimetype or "application/octet-stream",
+                    "res_model": "crm.lead",
+                    "res_id": lead.id,
+                }))
 
             try:
-                msg = acc._wa_send(
-                    clean_phone,
-                    body=body_text,
-                    attachment=attachment,
-                    template=self.template_id if self.template_id and self.template_id.source == "meta" else None,
-                    template_params=params,
-                    partner=lead.partner_id,
-                    record=lead,
-                )
-                if msg.state == "sent":
+                meta_tmpl = self.template_id if self.template_id and self.template_id.source == "meta" else None
+                if not lead_attachments:
+                    msg = acc._wa_send(
+                        clean_phone,
+                        body=body_text,
+                        attachment=None,
+                        template=meta_tmpl,
+                        template_params=params,
+                        partner=lead.partner_id,
+                        record=lead,
+                    )
+                    all_ok = msg.state == "sent"
+                    err_msg = msg.error
+                else:
+                    all_ok = True
+                    err_msg = ""
+                    for idx, att in enumerate(lead_attachments):
+                        msg = acc._wa_send(
+                            clean_phone,
+                            body=body_text if idx == 0 else "",
+                            attachment=att,
+                            template=meta_tmpl if idx == 0 else None,
+                            template_params=params if idx == 0 else None,
+                            partner=lead.partner_id,
+                            record=lead,
+                        )
+                        if msg.state != "sent":
+                            all_ok = False
+                            err_msg = msg.error or _("Failed")
+                            break
+
+                if all_ok:
                     sent += 1
                     lines_vals.append({
                         "wizard_id": self.id,
@@ -235,7 +264,7 @@ class AlomarWaCrmStageWizard(models.TransientModel):
                         "phone": clean_phone,
                         "rendered_body": body_text,
                         "status": "sent",
-                        "note": _("Sent"),
+                        "note": _("Sent (%s files)", len(lead_attachments)) if len(lead_attachments) > 1 else _("Sent"),
                     })
                 else:
                     failed += 1
@@ -246,7 +275,7 @@ class AlomarWaCrmStageWizard(models.TransientModel):
                         "phone": clean_phone,
                         "rendered_body": body_text,
                         "status": "failed",
-                        "note": msg.error or _("Failed"),
+                        "note": err_msg or _("Failed"),
                     })
             except Exception as exc:
                 failed += 1
